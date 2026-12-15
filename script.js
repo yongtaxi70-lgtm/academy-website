@@ -36,8 +36,13 @@
     header.className = "site-header";
     const bar = el("div", "wrap header-bar");
     const logo = link("index.html", "", "logo");
-    logo.appendChild(el("span", "", A.name));
-    if (A.nameEn) logo.appendChild(el("small", "", A.nameEn));
+    if (A.logo) {
+      const li = el("img"); li.src = A.logo; li.alt = A.name;
+      logo.appendChild(li);
+    } else {
+      logo.appendChild(el("span", "", A.name));
+      if (A.nameEn) logo.appendChild(el("small", "", A.nameEn));
+    }
     bar.appendChild(logo);
 
     const nav = el("nav", "gnb");
@@ -97,7 +102,9 @@
   if (footer) {
     footer.className = "site-footer";
     const w = el("div", "wrap footer-inner");
-    w.appendChild(el("strong", "footer-logo", A.name));
+    const fl = el("div", "footer-logo", A.name);
+    if (A.nameEn) fl.appendChild(el("small", "", A.nameEn));
+    w.appendChild(fl);
     const info = el("p", "footer-info");
     [A.address, A.phone ? "TEL " + A.phone : "", A.hours].filter(Boolean).forEach(function (t, i) {
       if (i) info.appendChild(el("span", "sep", "|"));
@@ -119,12 +126,25 @@
   // ---------------- 공통 조각 ----------------
   const main = document.getElementById("page");
 
+  // "CLASS VIDEO" → "Class / Video." 처럼 큰 영어 제목 만들기
+  function enTitle(text) {
+    const words = String(text || "").toLowerCase().split(/\s+/).filter(Boolean)
+      .map(function (w) { return w === "us" ? "Us" : w.charAt(0).toUpperCase() + w.slice(1); });
+    const t = el("p", "en-title");
+    words.forEach(function (w, i) {
+      if (i) t.appendChild(document.createElement("br"));
+      t.appendChild(document.createTextNode(w + (i === words.length - 1 ? "." : "")));
+    });
+    return t;
+  }
   function section(id, kicker, title, alt) {
     const s = el("section", "section" + (alt ? " " + alt : ""));
     if (id) s.id = id;
     const w = el("div", "wrap");
-    if (kicker) w.appendChild(el("p", "kicker", kicker));
-    if (title) w.appendChild(el("h2", "", title));
+    const head = el("div", "section-head");
+    if (kicker) head.appendChild(enTitle(kicker));
+    if (title) head.appendChild(el("h2", "", title));
+    w.appendChild(head);
     s.appendChild(w);
     main.appendChild(s);
     return w;
@@ -145,7 +165,7 @@
   function subHero(kicker, title, text, tabs) {
     const s = el("section", "sub-hero");
     const w = el("div", "wrap");
-    w.appendChild(el("p", "kicker", kicker));
+    if (kicker) w.appendChild(el("p", "kicker", kicker));
     w.appendChild(el("h1", "", title));
     if (text) w.appendChild(el("p", "sub-hero-text", text));
     s.appendChild(w);
@@ -203,31 +223,21 @@
   // ---------------- 페이지별 ----------------
   if (page === "home" && main) {
     const hero = el("section", "hero");
-    const hw = el("div", "wrap");
-    hw.appendChild(el("p", "kicker", A.nameEn || A.name));
-    hw.appendChild(el("h1", "", A.slogan));
+    const hw = el("div", "wrap hero-copy");
+    const art = el("img", "hero-art");
+    art.src = A.heroImage || "images/hero-book.svg"; art.alt = "";
+    hw.appendChild(art);
+    const big = el("h1", "hero-en");
+    big.appendChild(el("span", "hero-en-small", A.heroSmall || "Small steps,"));
+    big.appendChild(el("span", "hero-en-big", A.heroBig || "Expert Team."));
+    hw.appendChild(big);
+    hw.appendChild(el("p", "hero-slogan", A.slogan));
     hw.appendChild(el("p", "hero-text", A.intro));
     const acts = el("div", "hero-actions");
     acts.appendChild(link("#contact", "상담 문의하기", "btn btn-primary"));
     acts.appendChild(link("videos.html", "수업 영상 보기", "btn btn-ghost"));
     hw.appendChild(acts);
-    const heroGrid = el("div", "wrap hero-grid");
-    hw.className = "hero-copy";
-    heroGrid.appendChild(hw);
-    const quick = el("div", "hero-quick");
-    quick.appendChild(el("p", "hero-quick-title", "우리 아이 학년 선택"));
-    ["elementary", "middle", "high"].forEach(function (k) {
-      if (!D[k]) return;
-      const q = link(k + ".html", "", "quick-item quick-" + k);
-      q.appendChild(el("strong", "", D[k].label));
-      q.appendChild(el("span", "", D[k].en));
-      q.appendChild(el("em", "", "→"));
-      quick.appendChild(q);
-    });
-    heroGrid.appendChild(quick);
-    hero.appendChild(heroGrid);
-    hero.appendChild(el("span", "blob blob-1"));
-    hero.appendChild(el("span", "blob blob-2"));
+    hero.appendChild(hw);
     main.appendChild(hero);
 
     if (A.stats && A.stats.length) {
@@ -248,6 +258,7 @@
     ["elementary", "middle", "high"].forEach(function (k) {
       if (!D[k]) return;
       const a = link(k + ".html", "", "card division-card division-" + k);
+      a.appendChild(el("span", "pie pie-" + k));
       a.appendChild(el("span", "division-en", D[k].en));
       a.appendChild(el("h3", "", D[k].label));
       a.appendChild(el("p", "", D[k].intro));

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <!-- 펼친 책에서 자라나는 새싹: 함께 성장하는 학원 -->
+  <defs>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3efe4"/>
+      <stop offset="1" stop-color="#d9d2bf"/>
+    </linearGradient>
+    <linearGradient id="lf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c7d8cc"/>
+      <stop offset="1" stop-color="#7f9e8f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f3efe4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f3efe4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="160" cy="105" r="95" fill="url(#glow)"/>
+  <!-- 새싹 -->
+  <path d="M160 150 C160 120 160 100 160 78" stroke="#c7d8cc" stroke-width="4" stroke-linecap="round"/>
+  <path d="M160 104 C138 104 120 92 114 70 C138 68 156 80 160 104Z" fill="url(#lf)"/>
+  <path d="M160 88 C180 86 198 72 204 50 C180 48 162 62 160 88Z" fill="url(#lf)"/>
+  <!-- 책 -->
+  <path d="M160 160 C130 144 92 140 46 146 L46 204 C92 198 130 202 160 218Z" fill="url(#pg)"/>
+  <path d="M160 160 C190 144 228 140 274 146 L274 204 C228 198 190 202 160 218Z" fill="url(#pg)"/>
+  <path d="M160 160 L160 218" stroke="#a89f88" stroke-width="2"/>
+  <path d="M38 152 L38 212 C90 204 130 208 160 226 C190 208 230 204 282 212 L282 152" stroke="#f3efe4" stroke-opacity="0.55" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 글줄 -->
+  <g stroke="#b9b09a" stroke-width="2.5" stroke-linecap="round">
+    <path d="M66 162 C92 159 116 161 142 170"/>
+    <path d="M66 176 C92 173 116 175 142 184"/>
+    <path d="M66 190 C92 187 116 189 142 198"/>
+    <path d="M178 170 C204 161 228 159 254 162"/>
+    <path d="M178 184 C204 175 228 173 254 176"/>
+    <path d="M178 198 C204 189 228 187 254 190"/>
+  </g>
+  <!-- 반짝임 -->
+  <g fill="#f3efe4">
+    <path d="M96 66 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 l9 -3z" opacity="0.8"/>
+    <path d="M236 96 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2z" opacity="0.7"/>
+    <circle cx="214" cy="30" r="3" opacity="0.6"/>
+    <circle cx="120" cy="40" r="2" opacity="0.5"/>
+  </g>
+</svg>

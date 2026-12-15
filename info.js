@@ -11,8 +11,15 @@
 
 const ACADEMY = {
   // ---------- 기본 정보 ----------
-  name: "이티학원",
-  nameEn: "ET Academy",
+  name: "이티영어학원",
+  nameEn: "Expert Team",
+  // 상단·하단에 보이는 로고 그림 (images 폴더)
+  logo: "images/logo-green.png",
+  // 첫 화면 영어 문구 (작은 줄 / 큰 줄)
+  heroSmall: "TOGETHER WE CAN",
+  heroBig: "DO GREAT THINGS.",
+  // 첫 화면 그림 (images 폴더의 파일 이름. 학원 사진으로 바꿔도 돼요)
+  heroImage: "images/hero-book.svg",
   slogan: "아이의 실력이 자라는 곳",
   intro: "[미정] 한두 문장으로 학원을 소개해 주세요.",
 
@@ -39,7 +46,7 @@ const ACADEMY = {
       "[미정] 원장님 인사말 첫 문단을 적어 주세요.",
       "[미정] 두 번째 문단을 적어 주세요."
     ],
-    signature: "[미정] 이티학원 원장 ○○○"
+    signature: "[미정] 이티영어학원 원장 ○○○"
   },
 
   aboutUs: [
@@ -49,7 +56,7 @@ const ACADEMY = {
   ],
 
   history: [
-    { year: "[미정]", text: "[미정] 이티학원 개원" },
+    { year: "[미정]", text: "[미정] 이티영어학원 개원" },
     { year: "[미정]", text: "[미정] 중등부 확장" },
     { year: "2026", text: "홈페이지 오픈" }
   ],
