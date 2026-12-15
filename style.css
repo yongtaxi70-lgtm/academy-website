@@ -70,7 +70,8 @@ a { color: inherit; }
     radial-gradient(circle at 40% 30%, #4e6a60, #0f241f 75%);
 }
 .hero-en { margin: 0 0 22px; line-height: 1.1; letter-spacing: -0.03em; }
-.hero-en-small { display: block; font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 400; opacity: 0.9; }
+.hero-art { width: min(300px, 70%); height: auto; margin-bottom: 22px; }
+.hero-en-small { display: block; font-size: clamp(1.2rem, 2.6vw, 1.8rem); font-weight: 400; letter-spacing: 0.08em; opacity: 0.9; }
 .hero-en-big { display: block; font-size: clamp(2.6rem, 6vw, 4.2rem); font-weight: 800; }
 .hero-slogan { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; }
 .hero-text { max-width: 560px; margin: 0 0 34px; color: rgba(243, 239, 228, 0.75); }

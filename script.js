@@ -224,7 +224,9 @@
   if (page === "home" && main) {
     const hero = el("section", "hero");
     const hw = el("div", "wrap hero-copy");
-    hw.appendChild(el("span", "hero-shape"));
+    const art = el("img", "hero-art");
+    art.src = A.heroImage || "images/hero-book.svg"; art.alt = "";
+    hw.appendChild(art);
     const big = el("h1", "hero-en");
     big.appendChild(el("span", "hero-en-small", A.heroSmall || "Small steps,"));
     big.appendChild(el("span", "hero-en-big", A.heroBig || "Expert Team."));
