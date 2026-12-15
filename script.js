@@ -316,8 +316,20 @@
     big.appendChild(et);
     big.appendChild(el("span", "hero-en-small", A.heroSmall || "WE CAN DO GREAT THINGS"));
     hw.appendChild(big);
-    hw.appendChild(el("p", "hero-slogan", A.slogan));
-    hw.appendChild(el("p", "hero-text", A.intro));
+    // [[ ]] 로 감싼 글자는 금색 강조
+    function goldLine(cls, text) {
+      const p = el("p", cls);
+      String(text || "").split(/(\[\[[^\]]+\]\])/).forEach(function (part) {
+        if (!part) return;
+        const m = part.match(/^\[\[(.+)\]\]$/);
+        if (m) p.appendChild(el("span", /^\d+$/.test(m[1]) ? "gold gold-num" : "gold", m[1]));
+        else p.appendChild(document.createTextNode(part));
+      });
+      return p;
+    }
+    if (A.slogan) hw.appendChild(goldLine("hero-slogan", A.slogan));
+    if (A.slogan2) hw.appendChild(goldLine("hero-slogan2", A.slogan2));
+    if (A.slogan3) hw.appendChild(goldLine("hero-slogan3", A.slogan3));
     hero.appendChild(hw);
     main.appendChild(hero);
     heroWaves(hero);
