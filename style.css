@@ -283,3 +283,35 @@ a { color: inherit; }
   .stat { border-left: 0; border-top: 1px solid var(--line); padding: 22px 10px; }
   .timeline li { flex-direction: column; gap: 2px; }
 }
+
+/* 교습비 게시표 */
+.tuition-date { margin: -24px 0 18px; text-align: right; color: var(--muted); font-size: 0.92rem; }
+.tuition-box { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; -webkit-overflow-scrolling: touch; }
+.tuition { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.97rem; }
+.tuition th, .tuition td { padding: 14px 12px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); text-align: center; vertical-align: middle; }
+.tuition tr > *:last-child { border-right: 0; }
+.tuition thead th { background: var(--green); color: var(--cream); font-weight: 700; border-color: rgba(243, 239, 228, 0.18); line-height: 1.35; }
+.tuition thead th small { display: block; font-weight: 400; opacity: 0.75; font-size: 0.8rem; }
+.tuition tr.group-start > * { border-top: 2px solid var(--green); }
+.tuition .course { background: var(--cream-2); color: var(--green); font-weight: 800; }
+.tuition .subject { font-weight: 600; text-align: left; padding-left: 18px; white-space: nowrap; }
+.tuition .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tuition .fee { font-weight: 700; color: var(--green); }
+.tuition tbody tr:hover td { background: #faf8f2; }
+.tuition-law { margin: 16px 0 0; color: var(--muted); font-size: 0.88rem; text-align: center; }
+.tuition-cards { display: none; gap: 14px; }
+.tuition-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.tc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.tc-head .tag { background: var(--green); color: var(--cream); }
+.tc-head strong { font-size: 1.1rem; }
+.tuition-card dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.tuition-card dl > div { display: flex; flex-direction: column; }
+.tuition-card dt { font-size: 0.8rem; color: var(--muted); }
+.tuition-card dd { margin: 2px 0 0; font-weight: 600; }
+.tuition-card .tc-fee { grid-column: 1 / -1; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.tuition-card .tc-fee dd { font-size: 1.35rem; font-weight: 800; color: var(--green); }
+@media (max-width: 700px) {
+  .tuition-box { display: none; }
+  .tuition-cards { display: grid; }
+  .tuition-date { margin-top: -20px; }
+}
