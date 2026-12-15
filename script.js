@@ -209,7 +209,7 @@
       li.appendChild(el("span", "", r[1]));
       ul.appendChild(li);
     });
-    const links = [["지도 보기", A.mapLink], ["카카오톡 상담", A.kakaoLink], ["블로그", A.blogLink]].filter(function (l) { return l[1]; });
+    const links = [["지도 보기", A.mapLink], ["카카오톡 상담", A.kakaoLink]].filter(function (l) { return l[1]; });
     if (links.length) {
       const li = el("li");
       li.appendChild(el("strong", "", "바로가기"));
