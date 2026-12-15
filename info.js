@@ -15,11 +15,11 @@ const ACADEMY = {
   nameEn: "Expert Team",
   // 상단·하단에 보이는 로고 그림 (images 폴더)
   logo: "images/logo-green.png",
-  // 첫 화면 영어 문구 (작은 줄 / 큰 줄)
-  heroSmall: "TOGETHER WE CAN",
-  heroBig: "DO GREAT THINGS.",
-  // 첫 화면 그림 (images 폴더의 파일 이름. 학원 사진으로 바꿔도 돼요)
-  heroImage: "images/hero-book.svg",
+  // 학원 캐치프레이즈 (첫 줄 크게 / 둘째 줄 작게)
+  heroBig: "TOGETHER",
+  heroSmall: "WE CAN DO GREAT THINGS",
+  // 첫 화면 그림 (images 폴더의 파일 이름. 없으면 "" 로 두세요)
+  heroImage: "",
   slogan: "아이의 실력이 자라는 곳",
   intro: "[미정] 한두 문장으로 학원을 소개해 주세요.",
 

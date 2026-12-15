@@ -224,12 +224,14 @@
   if (page === "home" && main) {
     const hero = el("section", "hero");
     const hw = el("div", "wrap hero-copy");
-    const art = el("img", "hero-art");
-    art.src = A.heroImage || "images/hero-book.svg"; art.alt = "";
-    hw.appendChild(art);
+    if (A.heroImage) {
+      const art = el("img", "hero-art");
+      art.src = A.heroImage; art.alt = "";
+      hw.appendChild(art);
+    }
     const big = el("h1", "hero-en");
-    big.appendChild(el("span", "hero-en-small", A.heroSmall || "Small steps,"));
-    big.appendChild(el("span", "hero-en-big", A.heroBig || "Expert Team."));
+    big.appendChild(el("span", "hero-en-big", A.heroBig || "TOGETHER"));
+    big.appendChild(el("span", "hero-en-small", A.heroSmall || "WE CAN DO GREAT THINGS"));
     hw.appendChild(big);
     hw.appendChild(el("p", "hero-slogan", A.slogan));
     hw.appendChild(el("p", "hero-text", A.intro));
