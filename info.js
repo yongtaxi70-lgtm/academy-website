@@ -51,7 +51,9 @@ const ACADEMY = {
   // 링크 (없으면 "" 로 두세요)
   mapLink: "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EB%8F%99%EC%9E%91%EA%B5%AC%20%EC%97%AC%EC%9D%98%EB%8C%80%EB%B0%A9%EB%A1%9C%20208",
   kakaoLink: "",
-  blogLink: "",
+  blogLink: "https://blog.naver.com/et-english",
+  instagramLink: "https://www.instagram.com/_etenglish_/",
+  cafeLink: "",
 
   // 첫 화면 숫자 자랑 (없으면 [] 로 두세요)
   stats: [
