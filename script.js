@@ -222,16 +222,9 @@
     const heroGrid = el("div", "wrap hero-grid");
     hw.className = "hero-copy";
     heroGrid.appendChild(hw);
-    const quick = el("div", "hero-quick");
-    quick.appendChild(el("p", "hero-quick-title", "우리 아이 학년 선택"));
-    ["elementary", "middle", "high"].forEach(function (k) {
-      if (!D[k]) return;
-      const q = link(k + ".html", "", "quick-item quick-" + k);
-      q.appendChild(el("strong", "", D[k].label));
-      q.appendChild(el("span", "", D[k].en));
-      q.appendChild(el("em", "", "→"));
-      quick.appendChild(q);
-    });
+    const quick = el("div", "hero-emblem");
+    const em = el("img"); em.src = "images/emblem-gold.png"; em.alt = "";
+    quick.appendChild(em);
     heroGrid.appendChild(quick);
     hero.appendChild(heroGrid);
     hero.appendChild(el("span", "blob blob-1"));
