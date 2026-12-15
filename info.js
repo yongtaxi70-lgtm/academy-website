@@ -15,8 +15,7 @@ const ACADEMY = {
   nameEn: "Expert Team",
   // 상단·하단에 보이는 로고 그림 (images 폴더)
   logo: "images/logo-green.png",
-  // 학원 캐치프레이즈 (첫 줄 크게 / 둘째 줄 작게)
-  heroBig: "이티영어학원",
+  // 첫 화면: 큰 글씨는 "E . T → Expert Team" 으로 바뀌는 움직임, 아래 줄 문구
   heroSmall: "TOGETHER WE CAN DO GREAT THINGS",
   // 첫 화면 그림 (images 폴더의 파일 이름. 없으면 "" 로 두세요)
   heroImage: "",
