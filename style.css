@@ -365,6 +365,6 @@ a.result-card:hover { transform: translateY(-3px); }
 #result-form label:nth-of-type(4) { grid-column: 1 / -1; }
 #result-form textarea { resize: vertical; line-height: 1.6; }
 .admin-card + .admin-card { margin-top: 28px; }
-.history-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 28px; }
-.history-photos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; display: block; }
+.history-photos { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 28px; }
+.history-photos img { width: 100%; height: auto; border-radius: 10px; display: block; }
 .history-caption { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
