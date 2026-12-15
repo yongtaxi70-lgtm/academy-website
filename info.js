@@ -22,12 +22,12 @@ const ACADEMY = {
   slogan: "아이의 실력이 자라는 곳",
   intro: "[미정] 한두 문장으로 학원을 소개해 주세요.",
 
-  phone: "[미정] 000-0000-0000",
-  address: "[미정] 학원 주소",
+  phone: "02-784-0579",
+  address: "서울시 동작구 여의대방로 208, 2~4층",
   hours: "[미정] 평일 14:00 ~ 22:00",
 
   // 링크 (없으면 "" 로 두세요)
-  mapLink: "",
+  mapLink: "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EB%8F%99%EC%9E%91%EA%B5%AC%20%EC%97%AC%EC%9D%98%EB%8C%80%EB%B0%A9%EB%A1%9C%20208",
   kakaoLink: "",
   blogLink: "",
 
