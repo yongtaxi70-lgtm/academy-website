@@ -315,3 +315,13 @@ a { color: inherit; }
   .tuition-cards { display: grid; }
   .tuition-date { margin-top: -20px; }
 }
+
+/* 바닥글 SNS 아이콘 */
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(243, 239, 228, 0.12); }
+.footer-bottom .copy { margin: 0; }
+.sns { display: flex; gap: 10px; }
+.sns-icon { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.15s, opacity 0.15s; }
+.sns-icon:hover { transform: translateY(-2px); opacity: 0.9; }
+.sns-icon svg { width: 26px; height: 26px; }
+.sns-blog, .sns-cafe { background: #03c75a; }
+.sns-insta { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
