@@ -295,10 +295,6 @@
     hw.appendChild(big);
     hw.appendChild(el("p", "hero-slogan", A.slogan));
     hw.appendChild(el("p", "hero-text", A.intro));
-    const acts = el("div", "hero-actions");
-    acts.appendChild(link("#contact", "상담 문의하기", "btn btn-primary"));
-    acts.appendChild(link("videos.html", "수업 영상 보기", "btn btn-ghost"));
-    hw.appendChild(acts);
     hero.appendChild(hw);
     main.appendChild(hero);
     heroWaves(hero);
@@ -330,12 +326,8 @@
     });
     dw.appendChild(dg);
 
-    const vw = section("video-teaser", "CLASS VIDEO", "수업 영상", "section-dark");
-    vw.appendChild(el("p", "section-sub", "선생님별 수업 영상을 회원 전용으로 제공해요. 가입 후 원장님 승인을 받으면 볼 수 있어요."));
-    vw.appendChild(link("videos.html", "수업 영상 보러 가기", "btn btn-primary"));
-
     if (A.reviews && A.reviews.length) {
-      const rw = section("reviews", "REVIEW", "수강 후기");
+      const rw = section("reviews", "REVIEW", "수강 후기", "section-dark");
       cardGrid(rw, A.reviews, function (r) {
         const c = el("figure", "card review");
         c.appendChild(el("blockquote", "", r.text));
