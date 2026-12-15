@@ -9,10 +9,10 @@
 */
 
 window.FIREBASE_CONFIG = {
-  apiKey: "여기에-붙여넣기",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyA4O6H94oB5072Q8d-sR4lwMsU9wwzJ3Lw",
+  authDomain: "et-english.firebaseapp.com",
+  projectId: "et-english",
+  storageBucket: "et-english.firebasestorage.app",
+  messagingSenderId: "369558732608",
+  appId: "1:369558732608:web:3532407f11640d50a844a5"
 };
