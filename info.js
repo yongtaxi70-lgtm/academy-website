@@ -16,8 +16,8 @@ const ACADEMY = {
   // 상단·하단에 보이는 로고 그림 (images 폴더)
   logo: "images/logo-green.png",
   // 학원 캐치프레이즈 (첫 줄 크게 / 둘째 줄 작게)
-  heroBig: "TOGETHER",
-  heroSmall: "WE CAN DO GREAT THINGS",
+  heroBig: "이티영어학원",
+  heroSmall: "TOGETHER WE CAN DO GREAT THINGS",
   // 첫 화면 그림 (images 폴더의 파일 이름. 없으면 "" 로 두세요)
   heroImage: "",
   slogan: "아이의 실력이 자라는 곳",
