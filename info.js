@@ -14,7 +14,10 @@ const ACADEMY = {
   name: "이티영어학원",
   nameEn: "Expert Team",
   // 상단·하단에 보이는 로고 그림 (images 폴더)
-  logo: "images/logo-gold.png",
+  logo: "images/logo-green.png",
+  // 첫 화면 영어 문구 (작은 줄 / 큰 줄)
+  heroSmall: "Small steps,",
+  heroBig: "Expert Team.",
   slogan: "아이의 실력이 자라는 곳",
   intro: "[미정] 한두 문장으로 학원을 소개해 주세요.",
 
