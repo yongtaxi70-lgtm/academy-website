@@ -1,15 +1,15 @@
 /* 색을 바꾸고 싶으면 아래 값만 바꾸세요 */
 :root {
-  --navy: #0e3b2c;        /* 대표 색 (딥그린) */
-  --green-2: #15513d;
+  --navy: #153832;        /* 대표 색 (이티 딥그린, 로고 색) */
+  --green-2: #1f4a42;
   --black: var(--navy);
-  --ink: #0e3b2c;
+  --ink: #153832;
   --muted: #5d6b63;
   --line: #e6e2d3;
   --bg-alt: #f8f4ea;      /* 아이보리 배경 */
   --accent: #c9a13b;      /* 포인트 색 (황금색) */
   --accent-dark: #9c7a22;
-  --gold-light: #e8cf86;
+  --gold-light: #e2c070;
   --sky: #6f9c84;
   --sun: #c9a13b;
   --serif: "Noto Serif KR", "Nanum Myeongjo", serif;
@@ -36,7 +36,7 @@ a { color: inherit; }
 .site-header {
   position: sticky; top: 0; z-index: 50;
   background: #fff; color: var(--navy);
-  box-shadow: 0 2px 18px rgba(14, 59, 44, 0.07);
+  box-shadow: 0 2px 18px rgba(21, 56, 50, 0.07);
 }
 .header-bar { display: flex; align-items: center; height: var(--header-h); gap: 24px; }
 .logo { text-decoration: none; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
@@ -64,7 +64,7 @@ a { color: inherit; }
 .mega {
   position: absolute; left: 0; right: 0; top: var(--header-h);
   background: #fff; border-top: 1px solid var(--line);
-  box-shadow: 0 18px 30px rgba(14, 59, 44, 0.08);
+  box-shadow: 0 18px 30px rgba(21, 56, 50, 0.08);
   max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
   border-radius: 0 0 28px 28px;
 }
@@ -100,7 +100,7 @@ a { color: inherit; }
 .hero h1 { margin: 0 0 20px; font-size: clamp(2.2rem, 5.2vw, 3.6rem); line-height: 1.25; letter-spacing: -0.04em; }
 .hero-text { max-width: 560px; font-size: 1.1rem; color: var(--muted); margin: 0 0 36px; }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.hero-quick { background: #fff; border-radius: 28px; padding: 28px; box-shadow: 0 20px 40px rgba(14, 59, 44, 0.1); }
+.hero-quick { background: #fff; border-radius: 28px; padding: 28px; box-shadow: 0 20px 40px rgba(21, 56, 50, 0.1); }
 .hero-quick-title { margin: 0 0 14px; font-weight: 800; font-size: 1.1rem; }
 .quick-item {
   display: grid; grid-template-columns: 1fr auto; align-items: center; text-decoration: none;
@@ -152,13 +152,13 @@ a { color: inherit; }
 
 /* ---------- 카드 ---------- */
 .cards { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; box-shadow: 0 8px 24px rgba(14, 59, 44, 0.05); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; box-shadow: 0 8px 24px rgba(21, 56, 50, 0.05); }
 .card h3 { margin: 8px 0 10px; font-size: 1.2rem; }
 .card p { margin: 0; color: var(--muted); }
 .tag { display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--accent-dark); background: #f5ecd2; padding: 2px 12px; border-radius: 999px; }
 
 .division-card { text-decoration: none; position: relative; transition: transform 0.2s, box-shadow 0.2s; min-height: 230px; display: flex; flex-direction: column; }
-.division-card:hover { transform: translateY(-6px); box-shadow: 0 18px 34px rgba(14, 59, 44, 0.12); }
+.division-card:hover { transform: translateY(-6px); box-shadow: 0 18px 34px rgba(21, 56, 50, 0.12); }
 .division-card { border: 0; border-top: 8px solid var(--accent); }
 .division-middle { border-top-color: var(--sky); }
 .division-high { border-top-color: var(--navy); }
@@ -184,14 +184,14 @@ a { color: inherit; }
 .teacher-photo img { width: 100%; height: 100%; object-fit: cover; }
 
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.step { background: #fff; border-radius: var(--radius); padding: 26px; box-shadow: 0 8px 24px rgba(14, 59, 44, 0.06); }
+.step { background: #fff; border-radius: var(--radius); padding: 26px; box-shadow: 0 8px 24px rgba(21, 56, 50, 0.06); }
 .step-no { display: inline-flex; width: 48px; height: 48px; border-radius: 14px; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800; color: #fff; background: var(--accent); }
 .step:nth-child(2) .step-no { background: var(--sky); }
 .step:nth-child(3) .step-no { background: var(--navy); }
 .step h3 { margin: 4px 0 8px; }
 .step p { margin: 0; color: var(--muted); }
 
-.notices { list-style: none; margin: 0; padding: 0 24px; background: #fff; border-radius: var(--radius); box-shadow: 0 8px 24px rgba(14, 59, 44, 0.05); }
+.notices { list-style: none; margin: 0; padding: 0 24px; background: #fff; border-radius: var(--radius); box-shadow: 0 8px 24px rgba(21, 56, 50, 0.05); }
 .notices li:last-child { border-bottom: 0; }
 .notices li { display: flex; justify-content: space-between; gap: 16px; padding: 20px 6px; border-bottom: 1px solid var(--line); }
 .notices time { color: var(--muted); white-space: nowrap; }
@@ -289,12 +289,15 @@ a { color: inherit; }
 }
 
 /* ================= 딥그린 + 황금 테마 ================= */
-h1, h2, .logo span, .footer-logo, .division-card h3 { font-family: var(--serif); font-weight: 700; }
+h1, h2 { font-weight: 800; letter-spacing: -0.04em; }
+.logo img { height: 54px; width: auto; display: block; }
+.logo::before { display: none; }
+.footer-logo img { height: 52px; width: auto; }
 .btn-primary { color: var(--navy); }
 .btn-primary:hover { background: var(--gold-light); }
 
 .site-header { background: var(--navy); color: #fff; box-shadow: none; border-bottom: 1px solid rgba(232, 207, 134, 0.25); }
-.logo::before { background: var(--accent); color: var(--navy); font-family: var(--serif); }
+
 .logo span { color: var(--gold-light); }
 .logo small { color: rgba(255, 255, 255, 0.6); }
 .gnb-top a { color: #fff; }

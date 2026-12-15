@@ -36,8 +36,13 @@
     header.className = "site-header";
     const bar = el("div", "wrap header-bar");
     const logo = link("index.html", "", "logo");
-    logo.appendChild(el("span", "", A.name));
-    if (A.nameEn) logo.appendChild(el("small", "", A.nameEn));
+    if (A.logo) {
+      const li = el("img"); li.src = A.logo; li.alt = A.name;
+      logo.appendChild(li);
+    } else {
+      logo.appendChild(el("span", "", A.name));
+      if (A.nameEn) logo.appendChild(el("small", "", A.nameEn));
+    }
     bar.appendChild(logo);
 
     const nav = el("nav", "gnb");
@@ -97,7 +102,10 @@
   if (footer) {
     footer.className = "site-footer";
     const w = el("div", "wrap footer-inner");
-    w.appendChild(el("strong", "footer-logo", A.name));
+    const fl = el("div", "footer-logo");
+    if (A.logo) { const fi = el("img"); fi.src = A.logo; fi.alt = A.name; fl.appendChild(fi); }
+    else fl.textContent = A.name;
+    w.appendChild(fl);
     const info = el("p", "footer-info");
     [A.address, A.phone ? "TEL " + A.phone : "", A.hours].filter(Boolean).forEach(function (t, i) {
       if (i) info.appendChild(el("span", "sep", "|"));
