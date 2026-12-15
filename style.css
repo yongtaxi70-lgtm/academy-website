@@ -72,14 +72,14 @@ a { color: inherit; }
 /* 학원 벽 문구처럼 좁고 굵은 글씨 (Oswald) */
 .hero-en { margin: 10px 0 30px; font-family: "Oswald", "Pretendard", sans-serif; font-weight: 700; text-transform: uppercase; line-height: 1; }
 .hero-art { width: min(420px, 80%); height: auto; margin-bottom: 26px; border-radius: var(--radius); }
-.hero-en-big { display: block; line-height: 1.2; font-size: clamp(3.4rem, 11vw, 8rem); letter-spacing: 0.01em; text-transform: none; white-space: nowrap; }
+.hero-en-big { display: block; line-height: 1.2; font-family: "Tinos", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: clamp(3.4rem, 11vw, 8rem); letter-spacing: 0; text-transform: none; white-space: nowrap; }
 
 /* E . T → Expert Team 반복 애니메이션 (7초) */
 .et-anim span { display: inline-block; vertical-align: bottom; }
 .et-l { color: #fff; }
 .et-x { max-width: 0; overflow: hidden; opacity: 0; animation: et-grow 7s ease-in-out infinite; }
 .et-dot { max-width: 1em; overflow: hidden; color: rgba(243, 239, 228, 0.6); padding: 0 0.12em; animation: et-dot 7s ease-in-out infinite; }
-.et-sp { width: 0.25em; }
+.et-sp { width: 0.3em; }
 @keyframes et-grow {
   0%, 28% { max-width: 0; opacity: 0; }
   42%, 86% { max-width: 3.4em; opacity: 1; }

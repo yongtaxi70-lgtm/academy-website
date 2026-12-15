@@ -231,10 +231,10 @@
     }
     const big = el("h1", "hero-en");
     big.setAttribute("aria-label", "Expert Team");
-    // E . T → Expert Team 으로 바뀌는 움직이는 글씨
+    // E T → Expert Team 으로 바뀌는 움직이는 글씨
     const et = el("span", "hero-en-big et-anim");
     et.setAttribute("aria-hidden", "true");
-    [["et-l", "E"], ["et-x", "xpert"], ["et-dot", "."], ["et-sp", " "], ["et-l", "T"], ["et-x", "eam"]]
+    [["et-l", "E"], ["et-x", "xpert"], ["et-sp", " "], ["et-l", "T"], ["et-x", "eam"]]
       .forEach(function (p) { et.appendChild(el("span", p[0], p[1])); });
     big.appendChild(et);
     big.appendChild(el("span", "hero-en-small", A.heroSmall || "WE CAN DO GREAT THINGS"));
