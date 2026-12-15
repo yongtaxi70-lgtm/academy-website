@@ -1,4 +1,4 @@
-// 관리자 페이지: 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
+// 관리자 페이지: 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
 
 const $ = (id) => document.getElementById(id);
@@ -65,6 +65,7 @@ if (!ready) {
     $("admin-name").textContent = user.email + " (관리자)";
     try {
       await loadVideos();
+      await loadResults();
       say("");
       panel.hidden = false;
     } catch (err) {
@@ -137,5 +138,48 @@ $("video-form").addEventListener("submit", async (e) => {
     form.teacher.value = teacher;
     say("링크를 추가했어요.", "ok");
     await loadVideos();
+  } catch (err) { say(errorText(err), "error"); }
+});
+
+async function loadResults() {
+  const q = dbApi.query(dbApi.collection(db, "results"), dbApi.orderBy("createdAt", "desc"));
+  const snap = await dbApi.getDocs(q);
+  const box = $("admin-results");
+  box.innerHTML = "";
+  if (snap.empty) { box.appendChild(el("p", "muted", "아직 올린 시험 결과가 없어요.")); return; }
+  const ul = el("ul", "admin-list");
+  snap.docs.forEach((d) => {
+    const r = d.data();
+    const li = el("li");
+    const info = el("div", "admin-info");
+    info.appendChild(el("strong", "", (r.date ? r.date + " · " : "") + r.title));
+    info.appendChild(el("span", "muted", String(r.body || "").split(/\n+/).filter(Boolean).join(" / ")));
+    li.appendChild(info);
+    const act = el("div", "admin-actions");
+    act.appendChild(btn("삭제", "danger", async () => {
+      if (!confirm("'" + r.title + "' 시험 결과를 지울까요?")) return;
+      try { await dbApi.deleteDoc(dbApi.doc(db, "results", d.id)); await loadResults(); }
+      catch (err) { say(errorText(err), "error"); }
+    }));
+    li.appendChild(act);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+$("result-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const f = new FormData(form);
+  try {
+    await dbApi.addDoc(dbApi.collection(db, "results"), {
+      title: String(f.get("title")).trim(),
+      date: String(f.get("date") || "").trim(),
+      body: String(f.get("body") || "").trim(),
+      createdAt: dbApi.serverTimestamp()
+    });
+    form.reset();
+    say("시험 결과를 올렸어요. 첫 화면에서 확인해 보세요.", "ok");
+    await loadResults();
   } catch (err) { say(errorText(err), "error"); }
 });

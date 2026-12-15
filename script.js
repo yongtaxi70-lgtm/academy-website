@@ -361,14 +361,28 @@
     });
     dw.appendChild(dg);
 
+    // 시험 결과: 관리자 페이지에서 올린 내용을 불러와요 (results.js). 올린 게 없으면 숨겨져요.
+    const resW = section("results", "RESULTS", "시험 결과", "section-alt");
+    resW.parentNode.hidden = true;
+    resW.appendChild(el("div", "cards result-cards"));
+
     if (A.reviews && A.reviews.length) {
       const rw = section("reviews", "REVIEW", "수강 후기", "section-dark");
-      cardGrid(rw, A.reviews, function (r) {
+      const rg = cardGrid(rw, A.reviews.slice(0, A.reviewCount || 2), function (r) {
         const c = el("figure", "card review");
         c.appendChild(el("blockquote", "", r.text));
         c.appendChild(el("figcaption", "", "— " + (r.who || "")));
         return c;
       });
+      rg.classList.add("review-cards");
+      const rl = A.reviewLink || A.mapLink;
+      if (rl) {
+        const more = el("p", "section-more");
+        const b = link(rl, "리뷰 더 보기 →", "btn btn-primary");
+        b.target = "_blank"; b.rel = "noopener";
+        more.appendChild(b);
+        rw.appendChild(more);
+      }
     }
 
     contactBlock(section("contact", "CONTACT", "상담 문의 · 오시는 길", "section-alt"), "전화 한 통이면 친절하게 안내해 드립니다.");
@@ -552,6 +566,43 @@
     card.appendChild(body);
     return card;
   }
+
+  // 첫 화면 시험 결과 그리기 (최근 3개, 나머지는 '지난 결과 더 보기')
+  window.renderResults = function (results) {
+    const sec = document.getElementById("results");
+    const grid = sec && sec.querySelector(".result-cards");
+    if (!grid) return;
+    const list = (results || []).filter(function (r) { return r && r.title; });
+    grid.innerHTML = "";
+    if (!list.length) { sec.hidden = true; return; }
+    const SHOW = 3;
+    list.forEach(function (r, i) {
+      const c = el("article", "card result-card" + (i >= SHOW ? " is-more" : ""));
+      if (r.date) c.appendChild(el("span", "tag", r.date));
+      c.appendChild(el("h3", "", r.title));
+      const lines = String(r.body || "").split(/\n+/).map(function (t) { return t.trim(); }).filter(Boolean);
+      if (lines.length) {
+        const ul = el("ul", "result-lines");
+        lines.forEach(function (t) { ul.appendChild(el("li", "", t)); });
+        c.appendChild(ul);
+      }
+      grid.appendChild(c);
+    });
+    const old = sec.querySelector(".section-more");
+    if (old) old.remove();
+    if (list.length > SHOW) {
+      const more = el("p", "section-more");
+      const b = el("button", "btn btn-ghost", "지난 결과 더 보기");
+      b.type = "button";
+      b.addEventListener("click", function () {
+        const open = grid.classList.toggle("show-all");
+        b.textContent = open ? "접기" : "지난 결과 더 보기";
+      });
+      more.appendChild(b);
+      grid.parentNode.appendChild(more);
+    }
+    sec.hidden = false;
+  };
 
   window.renderVideos = function (videos) {
     const list = document.getElementById("video-list");

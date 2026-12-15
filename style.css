@@ -231,8 +231,8 @@ a { color: inherit; }
 .member-msg.ok { background: #e8f2ec; color: #1f5a3d; border-color: #c4dccd; }
 .auth-form { display: flex; flex-direction: column; gap: 12px; background: var(--cream-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; }
 .auth-form h3 { margin: 0 0 6px; text-align: center; color: var(--green); }
-.auth-form input, .video-form input { font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; width: 100%; background: #fff; }
-.auth-form input:focus, .video-form input:focus { outline: 2px solid var(--green); border-color: transparent; }
+.auth-form input, .video-form input, .video-form textarea { font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; width: 100%; background: #fff; }
+.auth-form input:focus, .video-form input:focus, .video-form textarea:focus { outline: 2px solid var(--green); border-color: transparent; }
 .auth-switch { margin: 6px 0 0; text-align: center; font-size: 0.93rem; color: var(--muted); }
 
 /* ---------- 관리자 ---------- */
@@ -346,3 +346,19 @@ a { color: inherit; }
 .hero-wave.is-light .gold { color: #a87d1e; }
 .hero-wave.is-light .btn-primary { background: var(--green-deep); color: var(--cream); }
 .hero-wave.is-light .btn-ghost { color: var(--green-deep); }
+
+/* 시험 결과 + 후기 더 보기 */
+.section-more { text-align: center; margin: 34px 0 0; }
+.result-card .tag { margin-bottom: 10px; }
+.result-card h3 { margin: 0 0 14px; }
+.result-lines { list-style: none; margin: 0; padding: 0; }
+.result-lines li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--line); font-weight: 600; word-break: keep-all; }
+.result-lines li:first-child { border-top: 0; }
+.result-lines li::before { content: ""; position: absolute; left: 4px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #c9a24a; box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.22); }
+.result-card.is-more { display: none; }
+.result-cards.show-all .result-card.is-more { display: block; }
+.review-cards { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 900px; margin-left: auto; margin-right: auto; }
+.section[hidden] { display: none; }
+#result-form label:nth-of-type(3) { grid-column: 1 / -1; }
+#result-form textarea { resize: vertical; line-height: 1.6; }
+.admin-card + .admin-card { margin-top: 28px; }
