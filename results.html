@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시험 결과 | 이티영어학원</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css?v=29">
+</head>
+<body data-page="results">
+  <header id="site-header"></header>
+  <main id="page">
+    <section class="sub-hero sub-hero-sm">
+      <div class="wrap">
+        <p class="kicker">RESULTS</p>
+        <h1 id="res-title">시험 결과</h1>
+        <p id="res-sub" class="sub-hero-text">이티영어학원 학생들의 시험 결과예요.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p id="res-msg" class="member-msg">불러오는 중...</p>
+        <div id="res-images" class="res-images"></div>
+        <h2 id="res-list-title" class="res-list-title" hidden>전체 시험 결과</h2>
+        <div id="res-list" class="cards result-cards"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="info.js?v=29"></script>
+  <script src="firebase-config.js?v=29"></script>
+  <script src="script.js?v=29"></script>
+  <script type="module" src="results-page.js?v=29"></script>
+</body>
+</html>

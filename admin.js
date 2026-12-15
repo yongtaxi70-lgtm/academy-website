@@ -1,4 +1,4 @@
-// 관리자 페이지: 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
+// 관리자 페이지: 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
 
 const $ = (id) => document.getElementById(id);
@@ -65,6 +65,7 @@ if (!ready) {
     $("admin-name").textContent = user.email + " (관리자)";
     try {
       await loadVideos();
+      await loadResults();
       say("");
       panel.hidden = false;
     } catch (err) {
@@ -138,4 +139,86 @@ $("video-form").addEventListener("submit", async (e) => {
     say("링크를 추가했어요.", "ok");
     await loadVideos();
   } catch (err) { say(errorText(err), "error"); }
+});
+
+async function loadResults() {
+  const q = dbApi.query(dbApi.collection(db, "results"), dbApi.orderBy("createdAt", "desc"));
+  const snap = await dbApi.getDocs(q);
+  const box = $("admin-results");
+  box.innerHTML = "";
+  if (snap.empty) { box.appendChild(el("p", "muted", "아직 올린 시험 결과가 없어요.")); return; }
+  const ul = el("ul", "admin-list");
+  snap.docs.forEach((d) => {
+    const r = d.data();
+    const li = el("li");
+    const info = el("div", "admin-info");
+    info.appendChild(el("strong", "", (r.date ? r.date + " · " : "") + r.title));
+    const a = el("a", "muted", "성적표 " + (r.imageCount || 0) + "장 보기");
+    a.href = "results.html?id=" + d.id; a.target = "_blank"; a.rel = "noopener";
+    info.appendChild(a);
+    li.appendChild(info);
+    const act = el("div", "admin-actions");
+    act.appendChild(btn("삭제", "danger", async () => {
+      if (!confirm("'" + r.title + "' 시험 결과와 이미지를 모두 지울까요?")) return;
+      try {
+        const imgs = await dbApi.getDocs(dbApi.collection(db, "results", d.id, "images"));
+        for (const x of imgs.docs) await dbApi.deleteDoc(x.ref);
+        await dbApi.deleteDoc(dbApi.doc(db, "results", d.id));
+        await loadResults();
+      } catch (err) { say(errorText(err), "error"); }
+    }));
+    li.appendChild(act);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+// 이미지를 홈페이지용으로 줄여요 (가로 최대 1600px, 한 장 900KB 이하 JPG)
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  let w = bmp.width, h = bmp.height;
+  let scale = Math.min(1, 1600 / w);
+  for (let tryNo = 0; tryNo < 8; tryNo++) {
+    const cw = Math.round(w * scale), ch = Math.round(h * scale);
+    const c = document.createElement("canvas");
+    c.width = cw; c.height = ch;
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch);
+    g.drawImage(bmp, 0, 0, cw, ch);
+    const q = tryNo < 3 ? 0.88 - tryNo * 0.08 : 0.72;
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", q));
+    if (blob.size <= 900 * 1024) return { bytes: new Uint8Array(await blob.arrayBuffer()), w: cw, h: ch };
+    if (tryNo >= 2) scale *= 0.85;
+  }
+  throw new Error("이미지가 너무 커요. 조금 작은 이미지로 다시 올려 주세요.");
+}
+
+$("result-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const f = new FormData(form);
+  const files = Array.from(form.files.files || []).sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
+  if (!files.length) { say("성적표 이미지를 골라 주세요.", "error"); return; }
+  const submit = form.querySelector("button[type=submit]");
+  submit.disabled = true;
+  try {
+    const ref = await dbApi.addDoc(dbApi.collection(db, "results"), {
+      title: String(f.get("title")).trim(),
+      date: String(f.get("date") || "").trim(),
+      note: String(f.get("note") || "").trim(),
+      imageCount: files.length,
+      createdAt: dbApi.serverTimestamp()
+    });
+    for (let i = 0; i < files.length; i++) {
+      say("이미지 올리는 중... (" + (i + 1) + " / " + files.length + ")");
+      const s = await shrink(files[i]);
+      await dbApi.setDoc(dbApi.doc(db, "results", ref.id, "images", String(i).padStart(3, "0")), {
+        order: i, w: s.w, h: s.h, type: "image/jpeg", data: dbApi.Bytes.fromUint8Array(s.bytes)
+      });
+    }
+    form.reset();
+    say("시험 결과를 올렸어요. 첫 화면에서 확인해 보세요.", "ok");
+    await loadResults();
+  } catch (err) { say(err.code ? errorText(err) : String(err.message || err), "error"); }
+  submit.disabled = false;
 });

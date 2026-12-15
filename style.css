@@ -231,8 +231,8 @@ a { color: inherit; }
 .member-msg.ok { background: #e8f2ec; color: #1f5a3d; border-color: #c4dccd; }
 .auth-form { display: flex; flex-direction: column; gap: 12px; background: var(--cream-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; }
 .auth-form h3 { margin: 0 0 6px; text-align: center; color: var(--green); }
-.auth-form input, .video-form input { font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; width: 100%; background: #fff; }
-.auth-form input:focus, .video-form input:focus { outline: 2px solid var(--green); border-color: transparent; }
+.auth-form input, .video-form input, .video-form textarea { font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; width: 100%; background: #fff; }
+.auth-form input:focus, .video-form input:focus, .video-form textarea:focus { outline: 2px solid var(--green); border-color: transparent; }
 .auth-switch { margin: 6px 0 0; text-align: center; font-size: 0.93rem; color: var(--muted); }
 
 /* ---------- 관리자 ---------- */
@@ -346,3 +346,22 @@ a { color: inherit; }
 .hero-wave.is-light .gold { color: #a87d1e; }
 .hero-wave.is-light .btn-primary { background: var(--green-deep); color: var(--cream); }
 .hero-wave.is-light .btn-ghost { color: var(--green-deep); }
+
+/* 시험 결과 + 후기 더 보기 */
+.section-more { text-align: center; margin: 34px 0 0; }
+a.result-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; transition: transform 0.15s; }
+a.result-card:hover { transform: translateY(-3px); }
+.result-card .tag { align-self: flex-start; margin-bottom: 6px; }
+.result-card h3 { margin: 0; color: var(--cream); }
+.result-note { margin: 0; opacity: 0.8; }
+.result-card .more { margin-top: auto; padding-top: 14px; font-weight: 700; color: #e2bf6a; }
+.res-images { display: grid; gap: 24px; max-width: 900px; margin: 0 auto; }
+.res-image { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(21, 56, 50, 0.08); }
+.res-image img { display: block; width: 100%; height: auto; }
+.res-list-title { margin: 60px 0 20px; text-align: center; color: var(--green); }
+#res-list a.result-card { background: var(--green); color: var(--cream); }
+.review-cards { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 900px; margin-left: auto; margin-right: auto; }
+.section[hidden] { display: none; }
+#result-form label:nth-of-type(4) { grid-column: 1 / -1; }
+#result-form textarea { resize: vertical; line-height: 1.6; }
+.admin-card + .admin-card { margin-top: 28px; }

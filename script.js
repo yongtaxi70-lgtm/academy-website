@@ -361,14 +361,28 @@
     });
     dw.appendChild(dg);
 
+    // 시험 결과: 관리자 페이지에서 올린 내용을 불러와요 (results.js). 올린 게 없으면 숨겨져요.
+    const resW = section("results", "RESULTS", "시험 결과", "section-alt");
+    resW.parentNode.hidden = true;
+    resW.appendChild(el("div", "cards result-cards"));
+
     if (A.reviews && A.reviews.length) {
       const rw = section("reviews", "REVIEW", "수강 후기", "section-dark");
-      cardGrid(rw, A.reviews, function (r) {
+      const rg = cardGrid(rw, A.reviews.slice(0, A.reviewCount || 2), function (r) {
         const c = el("figure", "card review");
         c.appendChild(el("blockquote", "", r.text));
         c.appendChild(el("figcaption", "", "— " + (r.who || "")));
         return c;
       });
+      rg.classList.add("review-cards");
+      const rl = A.reviewLink || A.mapLink;
+      if (rl) {
+        const more = el("p", "section-more");
+        const b = link(rl, "리뷰 더 보기 →", "btn btn-primary");
+        b.target = "_blank"; b.rel = "noopener";
+        more.appendChild(b);
+        rw.appendChild(more);
+      }
     }
 
     contactBlock(section("contact", "CONTACT", "상담 문의 · 오시는 길", "section-alt"), "전화 한 통이면 친절하게 안내해 드립니다.");
@@ -552,6 +566,34 @@
     card.appendChild(body);
     return card;
   }
+
+  // 첫 화면 시험 결과: 시험 제목 카드 (누르면 성적표 이미지 페이지로). 최근 3개만 보여요.
+  window.renderResults = function (results) {
+    const sec = document.getElementById("results");
+    const grid = sec && sec.querySelector(".result-cards");
+    if (!grid) return;
+    const list = (results || []).filter(function (r) { return r && r.title && r.id; });
+    grid.innerHTML = "";
+    if (!list.length) { sec.hidden = true; return; }
+    list.slice(0, 3).forEach(function (r) {
+      grid.appendChild(resultCard(r));
+    });
+    const old = sec.querySelector(".section-more");
+    if (old) old.remove();
+    const more = el("p", "section-more");
+    more.appendChild(link("results.html", "전체 시험 결과 보기 →", "btn btn-ghost"));
+    grid.parentNode.appendChild(more);
+    sec.hidden = false;
+  };
+  function resultCard(r) {
+    const c = link("results.html?id=" + encodeURIComponent(r.id), "", "card result-card");
+    if (r.date) c.appendChild(el("span", "tag", r.date));
+    c.appendChild(el("h3", "", r.title));
+    if (r.note) c.appendChild(el("p", "result-note", r.note));
+    c.appendChild(el("span", "more", "성적표 " + (r.imageCount || 0) + "장 보기 →"));
+    return c;
+  }
+  window.resultCard = resultCard;
 
   window.renderVideos = function (videos) {
     const list = document.getElementById("video-list");

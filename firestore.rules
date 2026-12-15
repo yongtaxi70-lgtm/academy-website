@@ -16,5 +16,15 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    // 시험 결과(제목 + 성적표 이미지): 누구나 볼 수 있고, 관리자만 올리고 지울 수 있어요.
+    match /results/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /images/{img} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
   }
 }
