@@ -21,7 +21,7 @@
   const DIV_SUB = [["news", "학원소식"], ["programs", "교육프로그램"], ["system", "입학/관리 시스템"], ["consult", "상담/문의"]];
   const MENU = [
     { label: "학원소개", href: "about.html", key: "about",
-      sub: [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["vision", "OUR VISION"]] }
+      sub: [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["vision", "OUR VISION"], ["tuition", "교습비 안내"]] }
   ];
   ["elementary", "middle", "high"].forEach(function (k) {
     if (D[k]) MENU.push({ label: D[k].label, href: k + ".html", key: k, sub: DIV_SUB });
@@ -111,6 +111,7 @@
       info.appendChild(el("span", "", t));
     });
     w.appendChild(info);
+    if (A.regNo) w.appendChild(el("p", "footer-info footer-reg", A.regNo));
     w.appendChild(el("p", "copy", "© " + new Date().getFullYear() + " " + (A.nameEn || A.name) + ". All rights reserved."));
     footer.appendChild(w);
   }
@@ -293,7 +294,7 @@
   }
 
   if (page === "about" && main) {
-    subHero("ABOUT", "학원소개", A.intro, [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["vision", "OUR VISION"]]);
+    subHero("ABOUT", "학원소개", A.intro, [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["vision", "OUR VISION"], ["tuition", "교습비 안내"]]);
 
     const g = A.greeting || {};
     const gw = section("greeting", "GREETING", "인사말");
@@ -332,6 +333,71 @@
         c.appendChild(el("p", "", t.text));
         return c;
       });
+    }
+
+    // 교습비 게시표
+    const T = A.tuition;
+    if (T && T.groups) {
+      const tw = section("tuition", "TUITION", "교습비 안내", "section-alt");
+      if (T.date) tw.appendChild(el("p", "tuition-date", T.date));
+      const box = el("div", "tuition-box");
+      const tb = el("table", "tuition");
+      const thead = el("thead");
+      const h1 = el("tr"), h2 = el("tr");
+      [["교습과정", 2], ["교습과목", 2], ["정원", 2, "(반당)"], ["월 교습시간", 2, "(분)"], ["월 교습비", 2, "(원)"], ["교습기간", 2]].forEach(function (c) {
+        const th = el("th", "", c[0]); th.rowSpan = c[1];
+        if (c[2]) th.appendChild(el("small", "", c[2]));
+        h1.appendChild(th);
+      });
+      const ex = el("th", "", "기타경비"); ex.colSpan = 2; h1.appendChild(ex);
+      h2.appendChild(el("th", "", "구분"));
+      const am = el("th", "", "금액"); am.appendChild(el("small", "", "(원)")); h2.appendChild(am);
+      thead.appendChild(h1); thead.appendChild(h2); tb.appendChild(thead);
+      const total = T.groups.reduce(function (n, g) { return n + g.rows.length; }, 0);
+      let first = true;
+      const body = el("tbody");
+      T.groups.forEach(function (g, gi) {
+        g.rows.forEach(function (r, i) {
+          const tr = el("tr");
+          if (gi > 0 && i === 0) tr.className = "group-start";
+          if (i === 0) { const c = el("th", "course", g.course); c.rowSpan = g.rows.length; c.scope = "rowgroup"; tr.appendChild(c); }
+          tr.appendChild(el("td", "subject", r.subject));
+          if (first) { const c = el("td", "center", T.capacity); c.rowSpan = total; tr.appendChild(c); first = false; }
+          tr.appendChild(el("td", "num", r.minutes));
+          tr.appendChild(el("td", "num fee", r.fee));
+          if (i === 0) {
+            const p = el("td", "center", g.period || "-"); p.rowSpan = g.rows.length; tr.appendChild(p);
+            const x = el("td", "center", g.extra || "-"); x.rowSpan = g.rows.length; tr.appendChild(x);
+          }
+          tr.appendChild(el("td", "num", r.total));
+          body.appendChild(tr);
+        });
+      });
+      tb.appendChild(body);
+      box.appendChild(tb);
+      tw.appendChild(box);
+      // 휴대폰에서는 표 대신 과목별 카드로 보여요
+      const cards = el("div", "tuition-cards");
+      T.groups.forEach(function (g) {
+        g.rows.forEach(function (r) {
+          const c = el("div", "tuition-card");
+          const h = el("div", "tc-head");
+          h.appendChild(el("span", "tag", g.course));
+          h.appendChild(el("strong", "", r.subject));
+          c.appendChild(h);
+          const dl = el("dl");
+          [["월 교습비", r.fee + "원"], ["월 교습시간", r.minutes + "분"], ["교습기간", g.period || "-"], ["정원(반당)", T.capacity], ["기타경비", g.extra || "-"], ["금액", /\d$/.test(r.total) ? r.total + "원" : r.total.replace(" ", "원 ")]].forEach(function (p, i) {
+            const d = el("div", i === 0 ? "tc-fee" : "");
+            d.appendChild(el("dt", "", p[0])); d.appendChild(el("dd", "", p[1]));
+            dl.appendChild(d);
+          });
+          c.appendChild(dl);
+          cards.appendChild(c);
+        });
+      });
+      tw.appendChild(cards);
+      if (T.law) tw.appendChild(el("p", "tuition-law", T.law));
+      if (T.operator) tw.appendChild(el("p", "tuition-law", T.operator));
     }
   }
 

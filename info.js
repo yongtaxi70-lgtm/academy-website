@@ -25,6 +25,28 @@ const ACADEMY = {
   phone: "02-784-0579",
   address: "서울시 동작구 여의대방로 208, 2~4층",
   hours: "[미정] 평일 14:00 ~ 22:00",
+  regNo: "교육청 학원등록번호 제2664호",
+
+  // 교습비 게시표 (학원법 제15조제3항에 따른 게시). 숫자만 바꾸면 표가 바뀌어요.
+  tuition: {
+    date: "2024년 2월 6일 현재",
+    capacity: "154명",
+    groups: [
+      { course: "보습", period: "1개월", extra: "없음", rows: [
+        { subject: "초등", minutes: "1,386", fee: "250,000", total: "250,000" },
+        { subject: "중등", minutes: "1,512", fee: "300,000", total: "300,000" },
+        { subject: "고등영어 A", minutes: "1,764", fee: "350,000", total: "350,000" },
+        { subject: "고등영어 B", minutes: "1,134", fee: "230,000", total: "230,000" },
+        { subject: "고등내신", minutes: "2,142", fee: "380,000", total: "380,000" }
+      ] },
+      { course: "진학지도", period: "", extra: "재원생 할인", rows: [
+        { subject: "진학상담 A", minutes: "480", fee: "200,000", total: "200,000" },
+        { subject: "진학상담 B", minutes: "2,880", fee: "166,666", total: "1,000,000 (6개월)" }
+      ] }
+    ],
+    law: "「학원의 설립·운영 및 과외교습에 관한 법률」 제15조제3항에 따라 교습비등을 위와 같이 게시합니다.",
+    operator: "학원설립·운영자: 이보슬, 김용택"
+  },
 
   // 링크 (없으면 "" 로 두세요)
   mapLink: "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EB%8F%99%EC%9E%91%EA%B5%AC%20%EC%97%AC%EC%9D%98%EB%8C%80%EB%B0%A9%EB%A1%9C%20208",
