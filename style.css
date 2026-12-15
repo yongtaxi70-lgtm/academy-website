@@ -325,3 +325,18 @@ a { color: inherit; }
 .sns-icon svg { width: 26px; height: 26px; }
 .sns-blog, .sns-cafe { background: #03c75a; }
 .sns-insta { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+
+/* 첫 화면 청록 물결 + 초록/밝은 바탕 전환 */
+.hero-wave { transition: background-color 1.4s ease, color 1.4s ease; }
+.hero-wave::after { display: none; }
+.hero-wave .wave { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; transition: opacity 1.4s ease; }
+.hero-wave .wave-light { opacity: 0; }
+.hero-wave .et-l, .hero-wave .hero-text, .hero-wave .btn, .hero-wave .hero-en-big::after { transition: color 1.4s ease, background-color 1.4s ease, border-color 1.4s ease, transform 0.15s; }
+.hero-wave.is-light { background-color: #fbfaf6; color: var(--green-deep); }
+.hero-wave.is-light .wave-dark { opacity: 0; }
+.hero-wave.is-light .wave-light { opacity: 1; }
+.hero-wave.is-light .et-l { color: var(--green-deep); }
+.hero-wave.is-light .hero-en-big::after { background: rgba(21, 56, 50, 0.4); }
+.hero-wave.is-light .hero-text { color: #4c5a55; }
+.hero-wave.is-light .btn-primary { background: var(--green-deep); color: var(--cream); }
+.hero-wave.is-light .btn-ghost { color: var(--green-deep); }

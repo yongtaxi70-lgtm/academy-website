@@ -237,6 +237,43 @@
     w.appendChild(ul);
   }
 
+  // ---------------- 첫 화면 청록 물결 (초록 ↔ 밝은 바탕 번갈아) ----------------
+  function heroWaves(hero) {
+    hero.classList.add("hero-wave");
+    const cvs = [el("canvas", "wave wave-dark"), el("canvas", "wave wave-light")];
+    cvs.forEach(function (c) { c.setAttribute("aria-hidden", "true"); hero.insertBefore(c, hero.firstChild); });
+    function ribbon(x, W, H, phase, a1, a2, yc, col, alpha, n) {
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1);
+        x.beginPath();
+        for (let px = -20; px <= W + 20; px += 6) {
+          const u = px / W, a = a1 + (a2 - a1) * t, ph = phase + t * 1.6;
+          const y = yc + Math.sin(u * Math.PI * 1.8 + ph) * a * H + Math.sin(u * Math.PI * 3.1 + ph * 1.7) * 0.06 * H * (1 - t);
+          if (px < 0) x.moveTo(px, y); else x.lineTo(px, y);
+        }
+        x.strokeStyle = "rgba(" + col + "," + (alpha * (0.4 + 0.6 * Math.sin(Math.PI * t))).toFixed(3) + ")";
+        x.lineWidth = 0.7;
+        x.stroke();
+      }
+    }
+    function draw() {
+      const W = hero.clientWidth, H = hero.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2);
+      [["120,215,225", 0.45, 0.32], ["22,110,128", 0.55, 0.4]].forEach(function (s, k) {
+        const c = cvs[k];
+        c.width = W * d; c.height = H * d;
+        const x = c.getContext("2d");
+        x.scale(d, d);
+        ribbon(x, W, H, 0.2, 0.10, 0.30, H * 0.52, s[0], s[1], 120);
+        ribbon(x, W, H, 2.4, 0.06, 0.22, H * 0.50, s[0], s[2], 100);
+      });
+    }
+    draw();
+    let lastW = hero.clientWidth;
+    window.addEventListener("resize", function () { if (hero.clientWidth !== lastW) { lastW = hero.clientWidth; draw(); } });
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setInterval(function () { hero.classList.toggle("is-light"); }, 7000);
+  }
+
   // ---------------- 페이지별 ----------------
   if (page === "home" && main) {
     const hero = el("section", "hero");
@@ -264,6 +301,7 @@
     hw.appendChild(acts);
     hero.appendChild(hw);
     main.appendChild(hero);
+    heroWaves(hero);
 
     if (A.stats && A.stats.length) {
       const sb = el("section", "stats-bar");
