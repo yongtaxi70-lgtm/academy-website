@@ -207,6 +207,10 @@ a { color: inherit; }
 .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; border-radius: 50%; background: var(--cream); color: var(--green); font-size: 1.3rem; display: flex; align-items: center; justify-content: center; padding-left: 4px; transition: transform 0.15s; }
 .video-frame:hover .play { transform: translate(-50%, -50%) scale(1.1); }
 .video-link-text { position: absolute; bottom: 14px; width: 100%; text-align: center; color: var(--cream); font-weight: 600; }
+.cafe-link .play { font-family: Arial, sans-serif; font-weight: 900; background: #03c75a; color: #fff; }
+.cafe-note { margin: 28px 0 0; text-align: center; color: var(--muted); font-size: 0.95rem; }
+.admin-entry { margin: 40px 0 0; text-align: center; font-size: 0.85rem; }
+.admin-entry a { color: var(--muted); }
 .video-body { padding: 16px 20px 22px; }
 .video-body .tag { background: var(--green); color: var(--cream); }
 .video-body h3 { margin: 8px 0 4px; font-size: 1.1rem; }

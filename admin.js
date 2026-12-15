@@ -1,4 +1,4 @@
-// 관리자 페이지: 회원 승인, 수업 영상 추가/삭제 (고칠 필요 없어요)
+// 관리자 페이지: 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
 
 const $ = (id) => document.getElementById(id);
@@ -24,14 +24,6 @@ function btn(text, cls, onClick) {
   return b;
 }
 
-document.querySelectorAll(".admin-tabs .tab").forEach((t) =>
-  t.addEventListener("click", () => {
-    document.querySelectorAll(".admin-tabs .tab").forEach((x) => x.classList.toggle("active", x === t));
-    $("panel-members").hidden = t.dataset.panel !== "panel-members";
-    $("panel-videos").hidden = t.dataset.panel !== "panel-videos";
-  })
-);
-
 if (!ready) {
   say("아직 Firebase 연결 정보가 없어요. firebase-config.js 에 설정값을 넣어 주세요.", "error");
 } else {
@@ -41,6 +33,14 @@ if (!ready) {
     say("로그인 중...");
     try {
       await authApi.signInWithEmailAndPassword(auth, f.get("email").trim(), f.get("password"));
+    } catch (err) { say(errorText(err), "error"); }
+  });
+  $("admin-reset").addEventListener("click", async () => {
+    const email = loginForm.email.value.trim();
+    if (!email) { say("이메일을 먼저 적고 '비밀번호 찾기'를 눌러 주세요.", "error"); return; }
+    try {
+      await authApi.sendPasswordResetEmail(auth, email);
+      say("비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.", "ok");
     } catch (err) { say(errorText(err), "error"); }
   });
   $("admin-logout").addEventListener("click", () => authApi.signOut(auth));
@@ -64,7 +64,6 @@ if (!ready) {
     $("admin-bar").hidden = false;
     $("admin-name").textContent = user.email + " (관리자)";
     try {
-      await loadMembers();
       await loadVideos();
       say("");
       panel.hidden = false;
@@ -80,50 +79,6 @@ if (!ready) {
   });
 }
 
-async function loadMembers() {
-  const snap = await dbApi.getDocs(dbApi.collection(db, "users"));
-  const users = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  users.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
-  const pending = users.filter((u) => !u.approved);
-  const approved = users.filter((u) => u.approved);
-  $("pending-count").textContent = pending.length ? String(pending.length) : "";
-
-  function row(u, actions) {
-    const li = el("li");
-    const info = el("div", "admin-info");
-    info.appendChild(el("strong", "", u.name || "(이름 없음)"));
-    info.appendChild(el("span", "muted", u.email || ""));
-    li.appendChild(info);
-    const act = el("div", "admin-actions");
-    actions.forEach((a) => act.appendChild(a));
-    li.appendChild(act);
-    return li;
-  }
-  const setApproved = (u, v) => async () => {
-    try {
-      await dbApi.updateDoc(dbApi.doc(db, "users", u.id), { approved: v });
-      await loadMembers();
-    } catch (err) { say(errorText(err), "error"); }
-  };
-  const remove = (u) => async () => {
-    if (!confirm(u.name + " 학생의 가입 신청을 삭제할까요?")) return;
-    try {
-      await dbApi.deleteDoc(dbApi.doc(db, "users", u.id));
-      await loadMembers();
-    } catch (err) { say(errorText(err), "error"); }
-  };
-
-  const pl = $("pending-list");
-  pl.innerHTML = "";
-  pending.forEach((u) => pl.appendChild(row(u, [btn("승인", "ok", setApproved(u, true)), btn("삭제", "danger", remove(u))])));
-  if (!pending.length) pl.appendChild(el("li", "muted", "기다리는 학생이 없어요."));
-
-  const al = $("approved-list");
-  al.innerHTML = "";
-  approved.forEach((u) => al.appendChild(row(u, [btn("승인 취소", "", setApproved(u, false))])));
-  if (!approved.length) al.appendChild(el("li", "muted", "아직 승인된 학생이 없어요."));
-}
-
 async function loadVideos() {
   const q = dbApi.query(dbApi.collection(db, "videos"), dbApi.orderBy("createdAt", "desc"));
   const snap = await dbApi.getDocs(q);
@@ -137,7 +92,7 @@ async function loadVideos() {
 
   const box = $("admin-videos");
   box.innerHTML = "";
-  if (!vids.length) box.appendChild(el("p", "muted", "아직 올린 영상이 없어요."));
+  if (!vids.length) box.appendChild(el("p", "muted", "아직 올린 링크가 없어요."));
   Object.keys(groups).sort((a, b) => a.localeCompare(b, "ko")).forEach((t) => {
     box.appendChild(el("h4", "admin-group", t + " (" + groups[t].length + ")"));
     const ul = el("ul", "admin-list");
@@ -151,7 +106,7 @@ async function loadVideos() {
       li.appendChild(info);
       const act = el("div", "admin-actions");
       act.appendChild(btn("삭제", "danger", async () => {
-        if (!confirm("'" + v.title + "' 영상을 목록에서 뺄까요?")) return;
+        if (!confirm("'" + v.title + "' 링크를 목록에서 뺄까요?")) return;
         try { await dbApi.deleteDoc(dbApi.doc(db, "videos", v.id)); await loadVideos(); }
         catch (err) { say(errorText(err), "error"); }
       }));
@@ -167,8 +122,8 @@ $("video-form").addEventListener("submit", async (e) => {
   const form = e.target;
   const f = new FormData(form);
   const link = String(f.get("link") || "").trim();
-  if (!/^https?:\/\//i.test(link)) { say("영상 주소는 https:// 로 시작해야 해요.", "error"); return; }
-  if (!window.youtubeId(link) && !confirm("유튜브 주소가 아닌 것 같아요. 그래도 추가할까요? (새 창으로 열리는 링크로 보여요)")) return;
+  if (!/^https?:\/\//i.test(link)) { say("링크는 https:// 로 시작해야 해요.", "error"); return; }
+  if (!/^https?:\/\/([a-z]+\.)?cafe\.naver\.com\//i.test(link) && !window.youtubeId(link) && !confirm("네이버 카페 주소가 아닌 것 같아요. 그래도 추가할까요?")) return;
   try {
     await dbApi.addDoc(dbApi.collection(db, "videos"), {
       teacher: String(f.get("teacher")).trim(),
@@ -180,7 +135,7 @@ $("video-form").addEventListener("submit", async (e) => {
     const teacher = form.teacher.value;
     form.reset();
     form.teacher.value = teacher;
-    say("영상을 추가했어요.", "ok");
+    say("링크를 추가했어요.", "ok");
     await loadVideos();
   } catch (err) { say(errorText(err), "error"); }
 });

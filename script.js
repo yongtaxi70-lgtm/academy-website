@@ -391,8 +391,11 @@
     } else if (/^https?:\/\//i.test(v.link || "")) {
       frame.href = v.link; frame.target = "_blank"; frame.rel = "noopener";
       frame.classList.add("video-link");
-      frame.appendChild(el("span", "play", "▶"));
-      frame.appendChild(el("span", "video-link-text", "영상 보러 가기"));
+      const cafe = /cafe\.naver\.com/i.test(v.link);
+      if (cafe) frame.classList.add("cafe-link");
+      frame.appendChild(el("span", "play", cafe ? "N" : "▶"));
+      frame.appendChild(el("span", "video-link-text", cafe ? "네이버 카페에서 보기 ↗" : "영상 보러 가기 ↗"));
+      frame.setAttribute("aria-label", (v.title || "수업 영상") + " - 새 창으로 열기");
     }
     card.appendChild(frame);
     const body = el("div", "video-body");
@@ -418,7 +421,7 @@
     function show(teacher) {
       list.innerHTML = "";
       const items = valid.filter(function (v) { return !teacher || (v.teacher || "기타") === teacher; });
-      if (!items.length) list.appendChild(el("p", "empty", "곧 수업 영상이 올라올 예정이에요."));
+      if (!items.length) list.appendChild(el("p", "empty", "곧 선생님별 수업 영상 링크가 올라올 예정이에요."));
       items.forEach(function (v) { list.appendChild(videoCard(v)); });
       tabs.querySelectorAll("button").forEach(function (b) {
         b.classList.toggle("active", b.dataset.teacher === teacher);
