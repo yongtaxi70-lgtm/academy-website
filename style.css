@@ -368,3 +368,8 @@ a.result-card:hover { transform: translateY(-3px); }
 .history-photos { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 28px; }
 .history-photos img { width: 100%; height: auto; border-radius: 10px; display: block; }
 .history-caption { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+.space-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.space-item { margin: 0; }
+.space-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 14px; display: block; }
+.space-item figcaption { margin-top: 10px; font-weight: 700; color: var(--green); text-align: center; }
+@media (max-width: 760px) { .space-grid { grid-template-columns: 1fr 1fr; gap: 12px; } }
