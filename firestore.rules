@@ -26,9 +26,10 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // 수업 영상: 승인된 회원과 관리자만 볼 수 있고, 관리자만 올리고 지울 수 있어요.
+    // 수업 영상 링크(네이버 카페): 누구나 목록을 볼 수 있고, 관리자만 올리고 지울 수 있어요.
+    // 실제 영상은 카페 등급으로 보호돼요.
     match /videos/{id} {
-      allow read: if isAdmin() || isApproved();
+      allow read: if true;
       allow write: if isAdmin();
     }
   }

@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body data-page="videos">
   <header id="site-header"></header>
@@ -16,55 +16,26 @@
       <div class="wrap">
         <p class="kicker">CLASS VIDEO</p>
         <h1>수업영상</h1>
-        <p class="sub-hero-text">수업 영상은 원장님 승인을 받은 회원 학생만 볼 수 있어요.</p>
+        <p class="sub-hero-text">선생님별 수업 영상을 네이버 카페에서 볼 수 있어요.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap">
-        <div id="member-bar" class="member-bar" hidden>
-          <span id="member-name"></span>
-          <a id="admin-link" href="admin.html" class="link-btn" hidden>관리자 페이지</a>
-          <button id="logout-btn" type="button" class="link-btn">로그아웃</button>
-        </div>
-
-        <div id="member-box" class="member-box">
-          <p id="member-msg" class="member-msg">불러오는 중...</p>
-
-          <form id="login-form" class="auth-form" hidden>
-            <h3>로그인</h3>
-            <input name="email" type="email" placeholder="이메일" autocomplete="email" required>
-            <input name="password" type="password" placeholder="비밀번호" autocomplete="current-password" required>
-            <button class="btn btn-primary" type="submit">로그인</button>
-            <p class="auth-switch">
-              처음이세요? <button type="button" class="link-btn" data-show="signup-form">회원가입</button>
-              · <button type="button" class="link-btn" id="reset-btn">비밀번호 찾기</button>
-            </p>
-          </form>
-
-          <form id="signup-form" class="auth-form" hidden>
-            <h3>회원가입</h3>
-            <input name="name" type="text" placeholder="학생 이름" maxlength="30" required>
-            <input name="email" type="email" placeholder="이메일" autocomplete="email" required>
-            <input name="password" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password" minlength="6" required>
-            <button class="btn btn-primary" type="submit">가입 신청</button>
-            <p class="auth-switch">
-              이미 가입했어요. <button type="button" class="link-btn" data-show="login-form">로그인</button>
-            </p>
-          </form>
-        </div>
-
+        <p id="member-msg" class="member-msg">불러오는 중...</p>
         <div id="video-area" hidden>
           <div id="video-tabs" class="tabs"></div>
           <div id="video-list" class="videos"></div>
         </div>
+        <p class="cafe-note">영상은 학원 네이버 카페에 있어요. 카페에 가입하고 등급 승인을 받은 학생만 볼 수 있어요.</p>
+        <p class="admin-entry"><a href="admin.html">관리자</a></p>
       </div>
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="info.js?v=15"></script>
-  <script src="firebase-config.js?v=15"></script>
-  <script src="script.js?v=15"></script>
-  <script type="module" src="members.js"></script>
+  <script src="info.js?v=16"></script>
+  <script src="firebase-config.js?v=16"></script>
+  <script src="script.js?v=16"></script>
+  <script type="module" src="members.js?v=16"></script>
 </body>
 </html>
