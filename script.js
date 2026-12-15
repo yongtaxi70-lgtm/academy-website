@@ -211,7 +211,23 @@
     acts.appendChild(link("#contact", "상담 문의하기", "btn btn-primary"));
     acts.appendChild(link("videos.html", "수업 영상 보기", "btn btn-ghost"));
     hw.appendChild(acts);
-    hero.appendChild(hw);
+    const heroGrid = el("div", "wrap hero-grid");
+    hw.className = "hero-copy";
+    heroGrid.appendChild(hw);
+    const quick = el("div", "hero-quick");
+    quick.appendChild(el("p", "hero-quick-title", "우리 아이 학년 선택"));
+    ["elementary", "middle", "high"].forEach(function (k) {
+      if (!D[k]) return;
+      const q = link(k + ".html", "", "quick-item quick-" + k);
+      q.appendChild(el("strong", "", D[k].label));
+      q.appendChild(el("span", "", D[k].en));
+      q.appendChild(el("em", "", "→"));
+      quick.appendChild(q);
+    });
+    heroGrid.appendChild(quick);
+    hero.appendChild(heroGrid);
+    hero.appendChild(el("span", "blob blob-1"));
+    hero.appendChild(el("span", "blob blob-2"));
     main.appendChild(hero);
 
     if (A.stats && A.stats.length) {
@@ -231,7 +247,7 @@
     const dg = el("div", "cards division-cards");
     ["elementary", "middle", "high"].forEach(function (k) {
       if (!D[k]) return;
-      const a = link(k + ".html", "", "card division-card");
+      const a = link(k + ".html", "", "card division-card division-" + k);
       a.appendChild(el("span", "division-en", D[k].en));
       a.appendChild(el("h3", "", D[k].label));
       a.appendChild(el("p", "", D[k].intro));
