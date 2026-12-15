@@ -111,6 +111,7 @@
       info.appendChild(el("span", "", t));
     });
     w.appendChild(info);
+    if (A.regNo) w.appendChild(el("p", "footer-info footer-reg", A.regNo));
     w.appendChild(el("p", "copy", "© " + new Date().getFullYear() + " " + (A.nameEn || A.name) + ". All rights reserved."));
     footer.appendChild(w);
   }

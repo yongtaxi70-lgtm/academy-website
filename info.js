@@ -25,6 +25,7 @@ const ACADEMY = {
   phone: "02-784-0579",
   address: "서울시 동작구 여의대방로 208, 2~4층",
   hours: "[미정] 평일 14:00 ~ 22:00",
+  regNo: "교육청 학원등록번호 제2664호",
 
   // 링크 (없으면 "" 로 두세요)
   mapLink: "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EB%8F%99%EC%9E%91%EA%B5%AC%20%EC%97%AC%EC%9D%98%EB%8C%80%EB%B0%A9%EB%A1%9C%20208",
