@@ -409,6 +409,16 @@
       tl.appendChild(li);
     });
     hw2.appendChild(tl);
+    // 연혁 옆 예전 학원 사진 (info.js historyPhotos)
+    if (A.historyPhotos && A.historyPhotos.length) {
+      const ph = el("div", "history-photos");
+      A.historyPhotos.forEach(function (src) {
+        const im = el("img"); im.src = src; im.alt = "예전 이티영어학원 모습"; im.loading = "lazy";
+        ph.appendChild(im);
+      });
+      if (A.historyCaption) ph.appendChild(el("p", "history-caption", A.historyCaption));
+      hw2.querySelector(".section-head").appendChild(ph);
+    }
 
     cardGrid(section("vision", "OUR VISION", "우리가 꿈꾸는 교육", "section-dark"), A.vision, textCard);
 
