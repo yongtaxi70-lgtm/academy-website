@@ -53,7 +53,7 @@ const ACADEMY = {
   kakaoLink: "",
   blogLink: "https://blog.naver.com/et-english",
   instagramLink: "https://www.instagram.com/_etenglish_/",
-  cafeLink: "",
+  cafeLink: "https://cafe.naver.com/etacademy",
 
   // 첫 화면 숫자 자랑 (없으면 [] 로 두세요)
   stats: [

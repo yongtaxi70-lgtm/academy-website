@@ -115,8 +115,8 @@
     const bottom = el("div", "footer-bottom");
     bottom.appendChild(el("p", "copy", "© " + new Date().getFullYear() + " " + (A.nameEn || A.name) + ". All rights reserved."));
     const SNS = [
-      ["blogLink", "sns-blog", "네이버 블로그", '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="15.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="8.5" fill="#fff">blog</text></svg>'],
       ["cafeLink", "sns-cafe", "네이버 카페", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6 9h10v4.5A3.5 3.5 0 0 1 12.5 17h-3A3.5 3.5 0 0 1 6 13.5V9zm10 1h1.2a2 2 0 0 1 0 4H16v-1.3h1.2a.7.7 0 0 0 0-1.4H16V10zM8 6.5h1v1.5H8zm2.5-.5h1v2h-1zm2.5.5h1v1.5h-1z"/></svg>'],
+      ["blogLink", "sns-blog", "네이버 블로그", '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="15.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="8.5" fill="#fff">blog</text></svg>'],
       ["instagramLink", "sns-insta", "인스타그램", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="15.9" cy="8.1" r="1" fill="#fff"/></svg>']
     ];
     const sns = el("div", "sns");
