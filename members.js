@@ -66,6 +66,7 @@ if (!ready) {
   authApi.onAuthStateChanged(auth, (user) => {
     if (!user) {
       bar.hidden = true;
+      $("admin-link").hidden = true;
       area.hidden = true;
       box.hidden = false;
       say("로그인하면 수업 영상을 볼 수 있어요.", "info");
@@ -85,13 +86,26 @@ async function check(user) {
   try {
     const snap = await dbApi.getDoc(dbApi.doc(db, "users", user.uid));
     const approved = snap.exists() && snap.data().approved === true;
-    if (!approved) {
-      area.hidden = true;
-      say("가입 신청이 접수됐어요. 원장님이 승인하면 수업 영상을 볼 수 있어요.", "info");
-      return;
-    }
     const q = dbApi.query(dbApi.collection(db, "videos"), dbApi.orderBy("createdAt", "desc"));
-    const vs = await dbApi.getDocs(q);
+    let vs;
+    if (approved) {
+      vs = await dbApi.getDocs(q);
+    } else {
+      // 승인 전이라도 원장님(관리자)은 영상을 볼 수 있어요. 학생이면 여기서 막혀요.
+      try { vs = await dbApi.getDocs(q); } catch (e) { vs = null; }
+      if (!vs) {
+        area.hidden = true;
+        msg.innerHTML = "";
+        msg.className = "member-msg info";
+        msg.append("가입 신청이 접수됐어요. 원장님이 승인하면 수업 영상을 볼 수 있어요.");
+        const tip = document.createElement("small");
+        tip.className = "admin-tip";
+        tip.innerHTML = '원장님이신가요? <a href="admin.html">관리자 페이지</a>에서 로그인해 주세요.';
+        msg.append(tip);
+        return;
+      }
+      $("admin-link").hidden = false;
+    }
     box.hidden = true;
     area.hidden = false;
     window.renderVideos(vs.docs.map((d) => d.data()));
