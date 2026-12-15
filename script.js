@@ -21,7 +21,7 @@
   const DIV_SUB = [["news", "학원소식"], ["programs", "교육프로그램"], ["system", "입학/관리 시스템"], ["consult", "상담/문의"]];
   const MENU = [
     { label: "학원소개", href: "about.html", key: "about",
-      sub: [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["vision", "OUR VISION"], ["tuition", "교습비 안내"]] }
+      sub: [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["space", "학원 둘러보기"], ["vision", "OUR VISION"], ["tuition", "교습비 안내"]] }
   ];
   ["elementary", "middle", "high"].forEach(function (k) {
     if (D[k]) MENU.push({ label: D[k].label, href: k + ".html", key: k, sub: DIV_SUB });
@@ -389,7 +389,7 @@
   }
 
   if (page === "about" && main) {
-    subHero("ABOUT", "학원소개", A.intro, [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["vision", "OUR VISION"], ["tuition", "교습비 안내"]]);
+    subHero("ABOUT", "학원소개", A.intro, [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["space", "학원 둘러보기"], ["vision", "OUR VISION"], ["tuition", "교습비 안내"]]);
 
     const g = A.greeting || {};
     const gw = section("greeting", "GREETING", "인사말");
@@ -409,6 +409,30 @@
       tl.appendChild(li);
     });
     hw2.appendChild(tl);
+
+    // 학원 둘러보기 (현재 학원 사진)
+    if (A.space && A.space.length) {
+      const sw2 = section("space", "OUR SPACE", "학원 둘러보기", "section-alt");
+      const sg = el("div", "space-grid");
+      A.space.forEach(function (p) {
+        const f = el("figure", "space-item");
+        const im = el("img"); im.src = p.photo; im.alt = p.caption || ""; im.loading = "lazy";
+        f.appendChild(im);
+        if (p.caption) f.appendChild(el("figcaption", "", p.caption));
+        sg.appendChild(f);
+      });
+      sw2.appendChild(sg);
+    }
+    // 연혁 옆 예전 학원 사진 (info.js historyPhotos)
+    if (A.historyPhotos && A.historyPhotos.length) {
+      const ph = el("div", "history-photos");
+      A.historyPhotos.forEach(function (src) {
+        const im = el("img"); im.src = src; im.alt = "예전 이티영어학원 모습"; im.loading = "lazy";
+        ph.appendChild(im);
+      });
+      if (A.historyCaption) ph.appendChild(el("p", "history-caption", A.historyCaption));
+      hw2.querySelector(".section-head").appendChild(ph);
+    }
 
     cardGrid(section("vision", "OUR VISION", "우리가 꿈꾸는 교육", "section-dark"), A.vision, textCard);
 

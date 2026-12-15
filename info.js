@@ -84,9 +84,23 @@ const ACADEMY = {
   ],
 
   history: [
-    { year: "[미정]", text: "[미정] 이티영어학원 개원" },
-    { year: "[미정]", text: "[미정] 중등부 확장" },
-    { year: "2026", text: "홈페이지 오픈" }
+    { year: "2008", text: "여의도에서 이티영어학원 시작" },
+    { year: "2010", text: "대방동으로 이전, 중등관 개관" },
+    { year: "2012", text: "원장 집필 ‘이티 단어장’ 발행" },
+    { year: "2014", text: "대림동 후문상가 2층으로 확장 이전, 초등관 개관" },
+    { year: "2018", text: "2층 전체로 확장 리모델링, 원장 집필 고등부 문법책 ‘MSG’ 발행, 학원 네이버 카페 개설" },
+    { year: "2024", text: "현 위치(여의대방로 208, 2~4층)로 확장 이전, 재원생 입시 상담 시작, 구문 24단계 클리닉 시작, 원장 집필 고등부 문법책 ‘어사(어법사전)’ 발행" },
+    { year: "2026", text: "초·중·고 24단계 반 편성 프로그램, ET Voca Drill 단어 연습 프로그램 도입, 홈페이지 오픈" }
+  ],
+  // 연혁 옆 예전 학원 사진 (images 폴더, 없으면 [] )
+  historyPhotos: ["images/old-academy-1.jpg", "images/old-academy-2.jpg"],
+  historyCaption: "예전 학원 모습",
+  // 학원 둘러보기 (학원소개 페이지, 현재 학원 사진. 없으면 [] )
+  space: [
+    { photo: "images/space-desk.jpg", caption: "안내 데스크" },
+    { photo: "images/space-class.jpg", caption: "강의실" },
+    { photo: "images/space-room.jpg", caption: "클리닉실" },
+    { photo: "images/space-books.jpg", caption: "원장 집필 교재" }
   ],
 
   vision: [
