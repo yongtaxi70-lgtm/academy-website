@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>관리자</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin">
+  <header id="site-header"></header>
+  <main id="page">
+    <section class="sub-hero sub-hero-sm">
+      <div class="wrap">
+        <p class="kicker">ADMIN</p>
+        <h1>관리자 페이지</h1>
+        <p class="sub-hero-text">회원 승인과 수업 영상 관리를 여기서 해요.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div id="admin-bar" class="member-bar" hidden>
+          <span id="admin-name"></span>
+          <button id="admin-logout" type="button" class="link-btn">로그아웃</button>
+        </div>
+
+        <p id="admin-msg" class="member-msg">불러오는 중...</p>
+        <button id="verify-btn" type="button" class="btn btn-primary" hidden>인증 메일 보내기</button>
+
+        <form id="admin-login" class="auth-form" hidden>
+          <h3>관리자 로그인</h3>
+          <input name="email" type="email" placeholder="원장님 이메일" autocomplete="email" required>
+          <input name="password" type="password" placeholder="비밀번호" autocomplete="current-password" required>
+          <button class="btn btn-primary" type="submit">로그인</button>
+          <p class="auth-switch">관리자 계정이 아직 없으면 <a href="videos.html">수업영상 페이지</a>에서 먼저 회원가입해 주세요.</p>
+        </form>
+
+        <div id="admin-panel" hidden>
+          <div class="tabs admin-tabs">
+            <button type="button" class="tab active" data-panel="panel-members">회원 승인 <span id="pending-count" class="badge"></span></button>
+            <button type="button" class="tab" data-panel="panel-videos">수업 영상 관리</button>
+          </div>
+
+          <div id="panel-members" class="admin-card">
+            <h3>승인 기다리는 학생</h3>
+            <ul id="pending-list" class="admin-list"></ul>
+            <h3>승인된 학생</h3>
+            <ul id="approved-list" class="admin-list"></ul>
+          </div>
+
+          <div id="panel-videos" class="admin-card" hidden>
+            <h3>영상 추가</h3>
+            <form id="video-form" class="video-form">
+              <label>선생님 (새 이름을 적으면 새 카테고리가 생겨요)
+                <input name="teacher" list="teacher-names" placeholder="예: 김영희 선생님" maxlength="30" required>
+                <datalist id="teacher-names"></datalist>
+              </label>
+              <label>영상 제목
+                <input name="title" placeholder="예: 중2 문법 - 현재완료" maxlength="100" required>
+              </label>
+              <label>유튜브 주소
+                <input name="link" type="url" placeholder="https://youtu.be/..." required>
+              </label>
+              <label>설명 (선택)
+                <input name="note" placeholder="예: 12월 둘째 주 수업" maxlength="200">
+              </label>
+              <button class="btn btn-primary" type="submit">영상 추가</button>
+            </form>
+            <h3>올린 영상</h3>
+            <div id="admin-videos"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="info.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+// 이 파일은 고칠 필요가 없어요. 글은 info.js 에서 바꾸세요.
+(function () {
+  const A = typeof ACADEMY !== "undefined" ? ACADEMY : {};
+  const D = A.divisions || {};
+  const page = document.body.dataset.page || "home";
+  const divKey = document.body.dataset.division || "";
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null && text !== "") e.textContent = text;
+    return e;
+  }
+  function link(href, text, cls) {
+    const a = el("a", cls, text);
+    a.href = href;
+    return a;
+  }
+
+  // ---------------- 메뉴 ----------------
+  const DIV_SUB = [["news", "학원소식"], ["programs", "교육프로그램"], ["system", "입학/관리 시스템"], ["consult", "상담/문의"]];
+  const MENU = [
+    { label: "학원소개", href: "about.html", key: "about",
+      sub: [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["vision", "OUR VISION"]] }
+  ];
+  ["elementary", "middle", "high"].forEach(function (k) {
+    if (D[k]) MENU.push({ label: D[k].label, href: k + ".html", key: k, sub: DIV_SUB });
+  });
+  MENU.push({ label: "수업영상", href: "videos.html", key: "videos",
+    sub: [["", "수업영상 보기"], ["", "회원가입 · 로그인"]] });
+
+  const current = page === "division" ? divKey : page;
+
+  const header = document.getElementById("site-header");
+  if (header) {
+    header.className = "site-header";
+    const bar = el("div", "wrap header-bar");
+    const logo = link("index.html", "", "logo");
+    logo.appendChild(el("span", "", A.name));
+    if (A.nameEn) logo.appendChild(el("small", "", A.nameEn));
+    bar.appendChild(logo);
+
+    const nav = el("nav", "gnb");
+    const top = el("ul", "gnb-top");
+    const mega = el("div", "mega");
+    const megaInner = el("div", "wrap mega-inner");
+    megaInner.appendChild(el("div", "mega-spacer"));
+    const cols = el("div", "mega-cols");
+    MENU.forEach(function (m) {
+      const li = el("li");
+      const a = link(m.href, m.label);
+      if (m.key === current) a.classList.add("active");
+      li.appendChild(a);
+      top.appendChild(li);
+
+      const col = el("ul", "mega-col");
+      m.sub.forEach(function (s) {
+        const sli = el("li");
+        sli.appendChild(link(m.href + (s[0] ? "#" + s[0] : ""), s[1]));
+        col.appendChild(sli);
+      });
+      cols.appendChild(col);
+    });
+    megaInner.appendChild(cols);
+    mega.appendChild(megaInner);
+    nav.appendChild(top);
+    bar.appendChild(nav);
+
+    const burger = el("button", "burger");
+    burger.type = "button";
+    burger.setAttribute("aria-label", "메뉴 열기");
+    burger.innerHTML = "<span></span><span></span><span></span>";
+    burger.addEventListener("click", function () { header.classList.toggle("open"); });
+    bar.appendChild(burger);
+
+    header.appendChild(bar);
+    header.appendChild(mega);
+
+    // 모바일 메뉴
+    const mobile = el("div", "mobile-menu");
+    MENU.forEach(function (m) {
+      const g = el("div", "mobile-group");
+      g.appendChild(link(m.href, m.label, "mobile-top"));
+      const subs = el("div", "mobile-subs");
+      m.sub.forEach(function (s) { subs.appendChild(link(m.href + (s[0] ? "#" + s[0] : ""), s[1])); });
+      g.appendChild(subs);
+      mobile.appendChild(g);
+    });
+    header.appendChild(mobile);
+    mobile.addEventListener("click", function (e) {
+      if (e.target.tagName === "A") header.classList.remove("open");
+    });
+  }
+
+  // ---------------- 바닥글 ----------------
+  const footer = document.getElementById("site-footer");
+  if (footer) {
+    footer.className = "site-footer";
+    const w = el("div", "wrap footer-inner");
+    w.appendChild(el("strong", "footer-logo", A.name));
+    const info = el("p", "footer-info");
+    [A.address, A.phone ? "TEL " + A.phone : "", A.hours].filter(Boolean).forEach(function (t, i) {
+      if (i) info.appendChild(el("span", "sep", "|"));
+      info.appendChild(el("span", "", t));
+    });
+    w.appendChild(info);
+    w.appendChild(el("p", "copy", "© " + new Date().getFullYear() + " " + (A.nameEn || A.name) + ". All rights reserved."));
+    footer.appendChild(w);
+  }
+
+  if (A.phone) {
+    const call = link("tel:" + A.phone.replace(/[^0-9+]/g, ""), "", "float-call");
+    call.innerHTML = "상담<br>문의";
+    call.setAttribute("aria-label", "전화 상담");
+    document.body.appendChild(call);
+  }
+  if (A.name) document.title = (document.title ? document.title + " | " : "") + A.name;
+
+  // ---------------- 공통 조각 ----------------
+  const main = document.getElementById("page");
+
+  function section(id, kicker, title, alt) {
+    const s = el("section", "section" + (alt ? " " + alt : ""));
+    if (id) s.id = id;
+    const w = el("div", "wrap");
+    if (kicker) w.appendChild(el("p", "kicker", kicker));
+    if (title) w.appendChild(el("h2", "", title));
+    s.appendChild(w);
+    main.appendChild(s);
+    return w;
+  }
+  function cardGrid(parent, items, render) {
+    const g = el("div", "cards");
+    (items || []).forEach(function (it) { g.appendChild(render(it)); });
+    parent.appendChild(g);
+    return g;
+  }
+  function textCard(it) {
+    const c = el("div", "card");
+    if (it.target) c.appendChild(el("span", "tag", it.target));
+    c.appendChild(el("h3", "", it.title || it.name));
+    if (it.text) c.appendChild(el("p", "", it.text));
+    return c;
+  }
+  function subHero(kicker, title, text, tabs) {
+    const s = el("section", "sub-hero");
+    const w = el("div", "wrap");
+    w.appendChild(el("p", "kicker", kicker));
+    w.appendChild(el("h1", "", title));
+    if (text) w.appendChild(el("p", "sub-hero-text", text));
+    s.appendChild(w);
+    main.appendChild(s);
+    if (tabs) {
+      const t = el("nav", "sub-tabs");
+      const tw = el("div", "wrap");
+      tabs.forEach(function (x) { tw.appendChild(link("#" + x[0], x[1])); });
+      t.appendChild(tw);
+      main.appendChild(t);
+    }
+  }
+  function contactBlock(w, extra) {
+    const box = el("div", "contact");
+    const left = el("div");
+    if (extra) left.appendChild(el("p", "contact-lead", extra));
+    if (A.phone) left.appendChild(link("tel:" + A.phone.replace(/[^0-9+]/g, ""), "☎ " + A.phone, "btn btn-primary btn-lg"));
+    box.appendChild(left);
+    const ul = el("ul", "contact-list");
+    [["주소", A.address], ["운영 시간", A.hours]].forEach(function (r) {
+      if (!r[1]) return;
+      const li = el("li");
+      li.appendChild(el("strong", "", r[0]));
+      li.appendChild(el("span", "", r[1]));
+      ul.appendChild(li);
+    });
+    const links = [["지도 보기", A.mapLink], ["카카오톡 상담", A.kakaoLink], ["블로그", A.blogLink]].filter(function (l) { return l[1]; });
+    if (links.length) {
+      const li = el("li");
+      li.appendChild(el("strong", "", "바로가기"));
+      const sp = el("span");
+      links.forEach(function (l) {
+        const a = link(l[1], l[0], "pill");
+        a.target = "_blank"; a.rel = "noopener";
+        sp.appendChild(a);
+      });
+      li.appendChild(sp);
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    w.appendChild(box);
+  }
+  function newsList(w, items) {
+    const ul = el("ul", "notices");
+    (items || []).forEach(function (n) {
+      const li = el("li");
+      li.appendChild(el("span", "notice-title", n.title));
+      li.appendChild(el("time", "", n.date));
+      ul.appendChild(li);
+    });
+    if (!ul.children.length) ul.appendChild(el("li", "empty", "아직 소식이 없어요."));
+    w.appendChild(ul);
+  }
+
+  // ---------------- 페이지별 ----------------
+  if (page === "home" && main) {
+    const hero = el("section", "hero");
+    const hw = el("div", "wrap");
+    hw.appendChild(el("p", "kicker", A.nameEn || A.name));
+    hw.appendChild(el("h1", "", A.slogan));
+    hw.appendChild(el("p", "hero-text", A.intro));
+    const acts = el("div", "hero-actions");
+    acts.appendChild(link("#contact", "상담 문의하기", "btn btn-primary"));
+    acts.appendChild(link("videos.html", "수업 영상 보기", "btn btn-ghost"));
+    hw.appendChild(acts);
+    hero.appendChild(hw);
+    main.appendChild(hero);
+
+    if (A.stats && A.stats.length) {
+      const sb = el("section", "stats-bar");
+      const sw = el("div", "wrap stats");
+      A.stats.forEach(function (s) {
+        const c = el("div", "stat");
+        c.appendChild(el("strong", "", s.number));
+        c.appendChild(el("span", "", s.label));
+        sw.appendChild(c);
+      });
+      sb.appendChild(sw);
+      main.appendChild(sb);
+    }
+
+    const dw = section("divisions", "PROGRAM", "학부 안내");
+    const dg = el("div", "cards division-cards");
+    ["elementary", "middle", "high"].forEach(function (k) {
+      if (!D[k]) return;
+      const a = link(k + ".html", "", "card division-card");
+      a.appendChild(el("span", "division-en", D[k].en));
+      a.appendChild(el("h3", "", D[k].label));
+      a.appendChild(el("p", "", D[k].intro));
+      a.appendChild(el("span", "more", "자세히 보기 →"));
+      dg.appendChild(a);
+    });
+    dw.appendChild(dg);
+
+    const vw = section("video-teaser", "CLASS VIDEO", "수업 영상", "section-dark");
+    vw.appendChild(el("p", "section-sub", "선생님별 수업 영상을 회원 전용으로 제공해요. 가입 후 원장님 승인을 받으면 볼 수 있어요."));
+    vw.appendChild(link("videos.html", "수업 영상 보러 가기", "btn btn-primary"));
+
+    if (A.reviews && A.reviews.length) {
+      const rw = section("reviews", "REVIEW", "수강 후기");
+      cardGrid(rw, A.reviews, function (r) {
+        const c = el("figure", "card review");
+        c.appendChild(el("blockquote", "", r.text));
+        c.appendChild(el("figcaption", "", "— " + (r.who || "")));
+        return c;
+      });
+    }
+
+    contactBlock(section("contact", "CONTACT", "상담 문의 · 오시는 길", "section-alt"), "전화 한 통이면 친절하게 안내해 드립니다.");
+  }
+
+  if (page === "about" && main) {
+    subHero("ABOUT", "학원소개", A.intro, [["greeting", "인사말"], ["aboutus", "ABOUT US"], ["history", "HISTORY"], ["vision", "OUR VISION"]]);
+
+    const g = A.greeting || {};
+    const gw = section("greeting", "GREETING", "인사말");
+    const gt = el("div", "greeting");
+    (g.paragraphs || []).forEach(function (p) { gt.appendChild(el("p", "", p)); });
+    if (g.signature) gt.appendChild(el("p", "signature", g.signature));
+    gw.appendChild(gt);
+
+    cardGrid(section("aboutus", "ABOUT US", A.name + "은", "section-alt"), A.aboutUs, textCard);
+
+    const hw2 = section("history", "HISTORY", "걸어온 길");
+    const tl = el("ol", "timeline");
+    (A.history || []).forEach(function (h) {
+      const li = el("li");
+      li.appendChild(el("strong", "", h.year));
+      li.appendChild(el("span", "", h.text));
+      tl.appendChild(li);
+    });
+    hw2.appendChild(tl);
+
+    cardGrid(section("vision", "OUR VISION", "우리가 꿈꾸는 교육", "section-dark"), A.vision, textCard);
+
+    if (A.teachers && A.teachers.length) {
+      cardGrid(section("teachers", "TEACHERS", "강사진"), A.teachers, function (t) {
+        const c = el("div", "card teacher");
+        const ph = el("div", "teacher-photo");
+        if (t.photo) {
+          const img = el("img"); img.src = t.photo; img.alt = t.name || ""; img.loading = "lazy";
+          ph.appendChild(img);
+        } else {
+          ph.textContent = (t.name || "").replace(/\[.*?\]\s*/, "").charAt(0) || "T";
+        }
+        c.appendChild(ph);
+        if (t.role) c.appendChild(el("span", "tag", t.role));
+        c.appendChild(el("h3", "", t.name));
+        c.appendChild(el("p", "", t.text));
+        return c;
+      });
+    }
+  }
+
+  if (page === "division" && main) {
+    const d = D[divKey] || {};
+    subHero(d.en || "", d.label || "", d.intro, DIV_SUB);
+
+    newsList(section("news", "NEWS", "학원소식"), d.news);
+    cardGrid(section("programs", "PROGRAM", "교육프로그램", "section-alt"), d.programs, textCard);
+
+    const sw2 = section("system", "SYSTEM", "입학 / 관리 시스템");
+    const steps = el("ol", "steps");
+    (d.system || []).forEach(function (s, i) {
+      const li = el("li", "step");
+      li.appendChild(el("span", "step-no", String(i + 1).padStart(2, "0")));
+      li.appendChild(el("h3", "", s.title));
+      li.appendChild(el("p", "", s.text));
+      steps.appendChild(li);
+    });
+    sw2.appendChild(steps);
+
+    contactBlock(section("consult", "CONTACT", "상담 / 문의", "section-dark"), d.consult);
+  }
+
+  // ---------------- 수업 영상 그리기 (members.js 가 사용) ----------------
+  function youtubeId(url) {
+    if (!url) return null;
+    const m = String(url).trim().match(
+      /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+    );
+    return m ? m[1] : null;
+  }
+
+  function videoCard(v) {
+    const card = el("article", "video");
+    const id = youtubeId(v.link);
+    const frame = el(id ? "button" : "a", "video-frame");
+    if (id) {
+      frame.type = "button";
+      frame.setAttribute("aria-label", (v.title || "영상") + " 재생");
+      const img = el("img");
+      img.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+      img.alt = ""; img.loading = "lazy";
+      img.onerror = function () { img.remove(); };
+      frame.appendChild(img);
+      frame.appendChild(el("span", "play", "▶"));
+      frame.addEventListener("click", function () {
+        const ifr = document.createElement("iframe");
+        ifr.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+        ifr.title = v.title || "수업 영상";
+        ifr.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+        ifr.allowFullscreen = true;
+        const wrap = el("div", "video-frame");
+        wrap.appendChild(ifr);
+        frame.replaceWith(wrap);
+      }, { once: true });
+    } else if (/^https?:\/\//i.test(v.link || "")) {
+      frame.href = v.link; frame.target = "_blank"; frame.rel = "noopener";
+      frame.classList.add("video-link");
+      frame.appendChild(el("span", "play", "▶"));
+      frame.appendChild(el("span", "video-link-text", "영상 보러 가기"));
+    }
+    card.appendChild(frame);
+    const body = el("div", "video-body");
+    if (v.teacher) body.appendChild(el("span", "tag", v.teacher));
+    body.appendChild(el("h3", "", v.title || "수업 영상"));
+    if (v.note) body.appendChild(el("p", "", v.note));
+    card.appendChild(body);
+    return card;
+  }
+
+  window.renderVideos = function (videos) {
+    const list = document.getElementById("video-list");
+    const tabs = document.getElementById("video-tabs");
+    if (!list || !tabs) return;
+    const valid = (videos || []).filter(function (v) { return v && v.link; });
+    const teachers = [];
+    valid.forEach(function (v) {
+      const t = v.teacher || "기타";
+      if (teachers.indexOf(t) < 0) teachers.push(t);
+    });
+    teachers.sort(function (a, b) { return a.localeCompare(b, "ko"); });
+
+    function show(teacher) {
+      list.innerHTML = "";
+      const items = valid.filter(function (v) { return !teacher || (v.teacher || "기타") === teacher; });
+      if (!items.length) list.appendChild(el("p", "empty", "곧 수업 영상이 올라올 예정이에요."));
+      items.forEach(function (v) { list.appendChild(videoCard(v)); });
+      tabs.querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.teacher === teacher);
+      });
+    }
+    tabs.innerHTML = "";
+    [""].concat(teachers).forEach(function (t) {
+      const b = el("button", "tab", t || "전체");
+      b.type = "button";
+      b.dataset.teacher = t;
+      b.addEventListener("click", function () { show(t); });
+      tabs.appendChild(b);
+    });
+    tabs.hidden = teachers.length < 2;
+    show("");
+  };
+  window.youtubeId = youtubeId;
+})();
