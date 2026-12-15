@@ -36,7 +36,7 @@ GitHub에서 `info.js` 를 열고 연필 아이콘(✏️)을 눌러 따옴표 �
 
 1. [Firebase 콘솔](https://console.firebase.google.com)에서 **프로젝트 만들기** (Google 애널리틱스는 꺼도 돼요).
 2. 왼쪽 **Authentication** → 시작하기 → **이메일/비밀번호** 사용 설정.
-3. **Authentication → 설정 → 승인된 도메인**에 `yongtaxi70-lgtm.github.io` 추가.
+3. **Authentication → 설정 → 승인된 도메인**에 `etenglish.com`, `www.etenglish.com`, `yongtaxi70-lgtm.github.io` 추가.
 4. 왼쪽 **Firestore Database** → 데이터베이스 만들기 → 위치 **asia-northeast3 (서울)** → **프로덕션 모드**.
 5. Firestore의 **규칙** 탭에 `firestore.rules` 내용을 통째로 붙여 넣고, `ADMIN_EMAIL` 을 원장님 이메일로 바꾼 뒤 **게시**.
 6. **프로젝트 설정(톱니바퀴) → 내 앱 → 웹(</>)** 으로 앱을 추가하고, 나오는 `firebaseConfig` 값을 `firebase-config.js` 에 붙여 넣기.
@@ -49,3 +49,9 @@ GitHub에서 `info.js` 를 열고 연필 아이콘(✏️)을 눌러 따옴표 �
 - `firestore.rules` 회원·영상 보안 규칙 (Firebase 콘솔에 붙여 넣는 용도)
 - `style.css` 색과 모양 (맨 위의 색 값만 바꿔도 분위기가 바뀌어요)
 - `script.js`, `members.js`, `admin.js`, `fb.js` 동작 코드 (고칠 필요 없어요)
+
+## 도메인 (etenglish.com)
+
+- 저장소의 `CNAME` 파일에 `etenglish.com` 이 들어 있어요.
+- 가비아 DNS: `@` A 레코드 4개(185.199.108.153 / 185.199.109.153 / 185.199.110.153 / 185.199.111.153), `www` CNAME → `yongtaxi70-lgtm.github.io.`
+- GitHub 저장소 Settings → Pages 에서 Custom domain 확인, Enforce HTTPS 체크.
