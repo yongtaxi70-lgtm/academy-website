@@ -19,7 +19,10 @@ const ACADEMY = {
   heroSmall: "TOGETHER WE CAN DO GREAT THINGS",
   // 첫 화면 그림 (images 폴더의 파일 이름. 없으면 "" 로 두세요)
   heroImage: "",
-  slogan: "영어 입시의 처음과 끝, 기준을 제시합니다",
+  // 첫 화면 문구 3줄. [[ ]] 로 감싼 글자는 금색으로 강조돼요.
+  slogan: "[[입시 영어]]의 가장 빠른 길",
+  slogan2: "학년이 아닌 학생을 봅니다.",
+  slogan3: "[[24]]단계 맞춤 레벨, 꼭 필요한 공부로 더 빠르게.",
   intro: "[미정] 한두 문장으로 학원을 소개해 주세요.",
 
   phone: "02-784-0579",
