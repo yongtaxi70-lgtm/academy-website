@@ -349,16 +349,19 @@ a { color: inherit; }
 
 /* 시험 결과 + 후기 더 보기 */
 .section-more { text-align: center; margin: 34px 0 0; }
-.result-card .tag { margin-bottom: 10px; }
-.result-card h3 { margin: 0 0 14px; }
-.result-lines { list-style: none; margin: 0; padding: 0; }
-.result-lines li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--line); font-weight: 600; word-break: keep-all; }
-.result-lines li:first-child { border-top: 0; }
-.result-lines li::before { content: ""; position: absolute; left: 4px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #c9a24a; box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.22); }
-.result-card.is-more { display: none; }
-.result-cards.show-all .result-card.is-more { display: block; }
+a.result-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; transition: transform 0.15s; }
+a.result-card:hover { transform: translateY(-3px); }
+.result-card .tag { align-self: flex-start; margin-bottom: 6px; }
+.result-card h3 { margin: 0; color: var(--cream); }
+.result-note { margin: 0; opacity: 0.8; }
+.result-card .more { margin-top: auto; padding-top: 14px; font-weight: 700; color: #e2bf6a; }
+.res-images { display: grid; gap: 24px; max-width: 900px; margin: 0 auto; }
+.res-image { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(21, 56, 50, 0.08); }
+.res-image img { display: block; width: 100%; height: auto; }
+.res-list-title { margin: 60px 0 20px; text-align: center; color: var(--green); }
+#res-list a.result-card { background: var(--green); color: var(--cream); }
 .review-cards { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 900px; margin-left: auto; margin-right: auto; }
 .section[hidden] { display: none; }
-#result-form label:nth-of-type(3) { grid-column: 1 / -1; }
+#result-form label:nth-of-type(4) { grid-column: 1 / -1; }
 #result-form textarea { resize: vertical; line-height: 1.6; }
 .admin-card + .admin-card { margin-top: 28px; }

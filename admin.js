@@ -153,13 +153,19 @@ async function loadResults() {
     const li = el("li");
     const info = el("div", "admin-info");
     info.appendChild(el("strong", "", (r.date ? r.date + " · " : "") + r.title));
-    info.appendChild(el("span", "muted", String(r.body || "").split(/\n+/).filter(Boolean).join(" / ")));
+    const a = el("a", "muted", "성적표 " + (r.imageCount || 0) + "장 보기");
+    a.href = "results.html?id=" + d.id; a.target = "_blank"; a.rel = "noopener";
+    info.appendChild(a);
     li.appendChild(info);
     const act = el("div", "admin-actions");
     act.appendChild(btn("삭제", "danger", async () => {
-      if (!confirm("'" + r.title + "' 시험 결과를 지울까요?")) return;
-      try { await dbApi.deleteDoc(dbApi.doc(db, "results", d.id)); await loadResults(); }
-      catch (err) { say(errorText(err), "error"); }
+      if (!confirm("'" + r.title + "' 시험 결과와 이미지를 모두 지울까요?")) return;
+      try {
+        const imgs = await dbApi.getDocs(dbApi.collection(db, "results", d.id, "images"));
+        for (const x of imgs.docs) await dbApi.deleteDoc(x.ref);
+        await dbApi.deleteDoc(dbApi.doc(db, "results", d.id));
+        await loadResults();
+      } catch (err) { say(errorText(err), "error"); }
     }));
     li.appendChild(act);
     ul.appendChild(li);
@@ -167,19 +173,52 @@ async function loadResults() {
   box.appendChild(ul);
 }
 
+// 이미지를 홈페이지용으로 줄여요 (가로 최대 1600px, 한 장 900KB 이하 JPG)
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  let w = bmp.width, h = bmp.height;
+  let scale = Math.min(1, 1600 / w);
+  for (let tryNo = 0; tryNo < 8; tryNo++) {
+    const cw = Math.round(w * scale), ch = Math.round(h * scale);
+    const c = document.createElement("canvas");
+    c.width = cw; c.height = ch;
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch);
+    g.drawImage(bmp, 0, 0, cw, ch);
+    const q = tryNo < 3 ? 0.88 - tryNo * 0.08 : 0.72;
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", q));
+    if (blob.size <= 900 * 1024) return { bytes: new Uint8Array(await blob.arrayBuffer()), w: cw, h: ch };
+    if (tryNo >= 2) scale *= 0.85;
+  }
+  throw new Error("이미지가 너무 커요. 조금 작은 이미지로 다시 올려 주세요.");
+}
+
 $("result-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const form = e.target;
   const f = new FormData(form);
+  const files = Array.from(form.files.files || []).sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
+  if (!files.length) { say("성적표 이미지를 골라 주세요.", "error"); return; }
+  const submit = form.querySelector("button[type=submit]");
+  submit.disabled = true;
   try {
-    await dbApi.addDoc(dbApi.collection(db, "results"), {
+    const ref = await dbApi.addDoc(dbApi.collection(db, "results"), {
       title: String(f.get("title")).trim(),
       date: String(f.get("date") || "").trim(),
-      body: String(f.get("body") || "").trim(),
+      note: String(f.get("note") || "").trim(),
+      imageCount: files.length,
       createdAt: dbApi.serverTimestamp()
     });
+    for (let i = 0; i < files.length; i++) {
+      say("이미지 올리는 중... (" + (i + 1) + " / " + files.length + ")");
+      const s = await shrink(files[i]);
+      await dbApi.setDoc(dbApi.doc(db, "results", ref.id, "images", String(i).padStart(3, "0")), {
+        order: i, w: s.w, h: s.h, type: "image/jpeg", data: dbApi.Bytes.fromUint8Array(s.bytes)
+      });
+    }
     form.reset();
     say("시험 결과를 올렸어요. 첫 화면에서 확인해 보세요.", "ok");
     await loadResults();
-  } catch (err) { say(errorText(err), "error"); }
+  } catch (err) { say(err.code ? errorText(err) : String(err.message || err), "error"); }
+  submit.disabled = false;
 });

@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body data-page="admin">
   <header id="site-header"></header>
@@ -40,16 +40,19 @@
 
         <div id="admin-panel" hidden>
           <div id="panel-results" class="admin-card">
-            <h3>시험 결과 올리기 (첫 화면에 최근 3개가 보여요)</h3>
+            <h3>시험 결과 올리기 (성적표 이미지)</h3>
             <form id="result-form" class="video-form">
-              <label>제목
+              <label>제목 (첫 화면에 보여요)
                 <input name="title" placeholder="예: 2026 2학기 기말고사 결과" maxlength="60" required>
               </label>
               <label>날짜나 시기 (선택)
                 <input name="date" placeholder="예: 2026.12" maxlength="20">
               </label>
-              <label>내용 (한 줄에 하나씩 적어 주세요)
-                <textarea name="body" rows="5" maxlength="1000" placeholder="예:&#10;○○고 2학년 영어 100점 5명&#10;○○중 3학년 영어 평균 94점" required></textarea>
+              <label>한 줄 설명 (선택)
+                <input name="note" placeholder="예: 중·고등부 영어 100점 21명" maxlength="80">
+              </label>
+              <label>성적표 이미지 (여러 장 한꺼번에 고를 수 있어요. 파일 이름 순서대로 보여요)
+                <input name="files" type="file" accept="image/*" multiple required>
               </label>
               <button class="btn btn-primary" type="submit">시험 결과 올리기</button>
             </form>
@@ -83,9 +86,9 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="info.js?v=28"></script>
-  <script src="firebase-config.js?v=28"></script>
-  <script src="script.js?v=28"></script>
+  <script src="info.js?v=29"></script>
+  <script src="firebase-config.js?v=29"></script>
+  <script src="script.js?v=29"></script>
   <script type="module" src="admin.js"></script>
 </body>
 </html>

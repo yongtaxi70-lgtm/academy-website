@@ -567,42 +567,33 @@
     return card;
   }
 
-  // 첫 화면 시험 결과 그리기 (최근 3개, 나머지는 '지난 결과 더 보기')
+  // 첫 화면 시험 결과: 시험 제목 카드 (누르면 성적표 이미지 페이지로). 최근 3개만 보여요.
   window.renderResults = function (results) {
     const sec = document.getElementById("results");
     const grid = sec && sec.querySelector(".result-cards");
     if (!grid) return;
-    const list = (results || []).filter(function (r) { return r && r.title; });
+    const list = (results || []).filter(function (r) { return r && r.title && r.id; });
     grid.innerHTML = "";
     if (!list.length) { sec.hidden = true; return; }
-    const SHOW = 3;
-    list.forEach(function (r, i) {
-      const c = el("article", "card result-card" + (i >= SHOW ? " is-more" : ""));
-      if (r.date) c.appendChild(el("span", "tag", r.date));
-      c.appendChild(el("h3", "", r.title));
-      const lines = String(r.body || "").split(/\n+/).map(function (t) { return t.trim(); }).filter(Boolean);
-      if (lines.length) {
-        const ul = el("ul", "result-lines");
-        lines.forEach(function (t) { ul.appendChild(el("li", "", t)); });
-        c.appendChild(ul);
-      }
-      grid.appendChild(c);
+    list.slice(0, 3).forEach(function (r) {
+      grid.appendChild(resultCard(r));
     });
     const old = sec.querySelector(".section-more");
     if (old) old.remove();
-    if (list.length > SHOW) {
-      const more = el("p", "section-more");
-      const b = el("button", "btn btn-ghost", "지난 결과 더 보기");
-      b.type = "button";
-      b.addEventListener("click", function () {
-        const open = grid.classList.toggle("show-all");
-        b.textContent = open ? "접기" : "지난 결과 더 보기";
-      });
-      more.appendChild(b);
-      grid.parentNode.appendChild(more);
-    }
+    const more = el("p", "section-more");
+    more.appendChild(link("results.html", "전체 시험 결과 보기 →", "btn btn-ghost"));
+    grid.parentNode.appendChild(more);
     sec.hidden = false;
   };
+  function resultCard(r) {
+    const c = link("results.html?id=" + encodeURIComponent(r.id), "", "card result-card");
+    if (r.date) c.appendChild(el("span", "tag", r.date));
+    c.appendChild(el("h3", "", r.title));
+    if (r.note) c.appendChild(el("p", "result-note", r.note));
+    c.appendChild(el("span", "more", "성적표 " + (r.imageCount || 0) + "장 보기 →"));
+    return c;
+  }
+  window.resultCard = resultCard;
 
   window.renderVideos = function (videos) {
     const list = document.getElementById("video-list");
