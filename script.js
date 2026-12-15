@@ -256,16 +256,39 @@
         x.stroke();
       }
     }
+    function rainbow(x, W, H, mob, off, tw, wid) {
+      const n = 110;
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1), a = 0.22 * (0.35 + 0.65 * Math.sin(Math.PI * t));
+        let px = null, py = null;
+        for (let s = 0; s <= 1.0001; s += 0.01) {
+          const cx = mob ? W * (0.5 + 0.32 * Math.sin(s * Math.PI * 1.6 + off)) : W * (-0.06 + 1.12 * s);
+          const cy = mob ? H * s : H * (0.55 + 0.28 * Math.sin(s * Math.PI * 1.8 + off));
+          const w = wid * Math.sin(s * Math.PI * tw + off * 2 + t * 0.9) * (t - 0.5) * 2;
+          const qx = cx + (mob ? w : 0), qy = cy + (mob ? 0 : w);
+          if (px !== null) {
+            x.beginPath(); x.moveTo(px, py); x.lineTo(qx, qy);
+            x.strokeStyle = "hsla(" + ((220 + s * 300) % 360) + ",90%,50%," + a.toFixed(3) + ")";
+            x.lineWidth = 0.8; x.stroke();
+          }
+          px = qx; py = qy;
+        }
+      }
+    }
     function draw() {
       const W = hero.clientWidth, H = hero.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2);
-      [["120,215,225", 0.45, 0.32], ["22,110,128", 0.55, 0.4]].forEach(function (s, k) {
-        const c = cvs[k];
-        c.width = W * d; c.height = H * d;
-        const x = c.getContext("2d");
-        x.scale(d, d);
-        ribbon(x, W, H, 0.2, 0.10, 0.30, H * 0.52, s[0], s[1], 120);
-        ribbon(x, W, H, 2.4, 0.06, 0.22, H * 0.50, s[0], s[2], 100);
-      });
+      cvs.forEach(function (c) { c.width = W * d; c.height = H * d; });
+      // 초록 바탕: 청록 물결
+      const xd = cvs[0].getContext("2d");
+      xd.scale(d, d);
+      ribbon(xd, W, H, 0.2, 0.10, 0.30, H * 0.52, "120,215,225", 0.45, 120);
+      ribbon(xd, W, H, 2.4, 0.06, 0.22, H * 0.50, "120,215,225", 0.32, 100);
+      // 밝은 바탕: 무지개 리본
+      const xl = cvs[1].getContext("2d");
+      xl.scale(d, d);
+      const mob = W < 700;
+      rainbow(xl, W, H, mob, 0, 3.2, mob ? 60 : 110);
+      rainbow(xl, W, H, mob, 1.7, 2.6, mob ? 50 : 90);
     }
     draw();
     let lastW = hero.clientWidth;
