@@ -72,20 +72,11 @@ a { color: inherit; }
 /* 학원 벽 문구처럼 좁고 굵은 글씨 (Oswald) */
 .hero-en { margin: 10px 0 30px; font-family: "Oswald", "Pretendard", sans-serif; font-weight: 700; text-transform: uppercase; line-height: 1; }
 .hero-art { width: min(420px, 80%); height: auto; margin-bottom: 26px; border-radius: var(--radius); }
-.hero-en-big { display: block; line-height: 1.2; font-family: "Tinos", "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: clamp(3.4rem, 11vw, 8rem); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.hero-en-big { display: block; line-height: 1.2; font-family: "Playfair Display", Georgia, serif; font-style: normal; font-weight: 700; font-size: clamp(3.4rem, 11vw, 8rem); letter-spacing: 0; text-transform: none; white-space: nowrap; }
 
 /* E . T → Expert Team 반복 애니메이션 (7초) */
 .et-anim span { display: inline-block; vertical-align: bottom; }
-/* E, T 글자: 연한 파랑 네온 */
-.et-l {
-  color: #e6fbff;
-  text-shadow: 0 0 4px #bdf3ff, 0 0 12px #7fe3ff, 0 0 26px #39c8ff;
-  animation: et-neon 3.5s ease-in-out infinite;
-}
-@keyframes et-neon {
-  0%, 100% { text-shadow: 0 0 4px #bdf3ff, 0 0 12px #7fe3ff, 0 0 26px #39c8ff; }
-  50% { text-shadow: 0 0 3px #bdf3ff, 0 0 9px #7fe3ff, 0 0 18px #39c8ff; }
-}
+.et-l { color: #fff; }
 .et-x { max-width: 0; overflow: hidden; opacity: 0; animation: et-grow 7s ease-in-out infinite; }
 .et-dot { max-width: 1em; overflow: hidden; color: rgba(243, 239, 228, 0.6); padding: 0 0.12em; animation: et-dot 7s ease-in-out infinite; }
 .et-sp { width: 0.3em; }
@@ -100,7 +91,6 @@ a { color: inherit; }
   100% { max-width: 1em; opacity: 1; padding: 0 0.12em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .et-l { animation: none; }
   .et-x { animation: none; max-width: none; opacity: 1; }
   .et-dot { display: none !important; }
 }
