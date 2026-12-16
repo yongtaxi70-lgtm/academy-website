@@ -226,6 +226,8 @@ $("result-form").addEventListener("submit", async (e) => {
 });
 
 // 방문자 수 (최근 30일)
+const STATS_DAYS = 14;  // 표에 나오는 날짜 수
+const STATS_SHOWN = 5;  // 접었을 때 보이는 날짜 수
 function kstDay(offset) {
   const d = new Date(Date.now() + offset * 86400000);
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
@@ -251,13 +253,22 @@ async function loadStats() {
   });
   const rows = $("stats-rows");
   rows.innerHTML = "";
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < STATS_DAYS; i++) {
     const k = kstDay(-i);
     const tr = el("tr");
     const wd = "일월화수목금토"[new Date(k + "T12:00:00+09:00").getUTCDay()];
     tr.appendChild(el("td", "", k.slice(5).replace("-", "/") + " (" + wd + ")" + (i === 0 ? " 오늘" : "")));
     tr.appendChild(el("td", "", String(v(k))));
     tr.appendChild(el("td", "", String(pv(k))));
+    if (i >= STATS_SHOWN) tr.className = "stats-more";
     rows.appendChild(tr);
   }
+  const toggle = $("stats-toggle");
+  const setOpen = (open) => {
+    rows.classList.toggle("open", open);
+    toggle.textContent = open ? "접기 ▲" : "지난 " + (STATS_DAYS - STATS_SHOWN) + "일 더 보기 ▼";
+  };
+  setOpen(false);
+  toggle.hidden = false;
+  toggle.onclick = () => setOpen(!rows.classList.contains("open"));
 }
