@@ -1,4 +1,4 @@
-// 관리자 페이지: 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
+// 관리자 페이지: 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
 
 const $ = (id) => document.getElementById(id);
@@ -66,6 +66,7 @@ if (!ready) {
     try {
       await loadVideos();
       await loadResults();
+      await loadNews();
       say("");
       panel.hidden = false;
       localStorage.setItem("et-no-count", "1"); // 관리자 기기는 방문자 수에서 빼요
@@ -261,3 +262,123 @@ async function loadStats() {
     rows.appendChild(tr);
   }
 }
+
+// ---------------- 학원소식 (초·중·고등부) ----------------
+const DIV_NAMES = { elementary: "초등부", middle: "중등부", high: "고등부" };
+const newsForm = $("news-form");
+let editing = null; // 수정 중인 소식
+
+function resetNewsForm() {
+  editing = null;
+  newsForm.reset();
+  newsForm.date.value = kstDay(0);
+  $("news-form-title").textContent = "학원소식 올리기";
+  $("news-edit-note").hidden = true;
+  $("news-remove-wrap").hidden = true;
+  $("news-cancel").hidden = true;
+  newsForm.querySelector("button[type=submit]").textContent = "소식 올리기";
+}
+resetNewsForm();
+$("news-cancel").addEventListener("click", () => { resetNewsForm(); say(""); });
+
+function startEdit(n) {
+  editing = n;
+  newsForm.reset();
+  newsForm.querySelectorAll("input[name=div]").forEach((c) => { c.checked = (n.divisions || []).includes(c.value); });
+  newsForm.date.value = n.date || kstDay(0);
+  newsForm.title.value = n.title || "";
+  newsForm.body.value = n.body || "";
+  $("news-form-title").textContent = "학원소식 고치기";
+  const note = $("news-edit-note");
+  note.textContent = "'" + n.title + "' 소식을 고치는 중이에요. 다 고친 뒤 '수정 저장'을 눌러 주세요." + (n.hasImage ? " 새 사진을 고르면 사진이 바뀌어요." : "");
+  note.hidden = false;
+  $("news-remove-wrap").hidden = !n.hasImage;
+  $("news-cancel").hidden = false;
+  newsForm.querySelector("button[type=submit]").textContent = "수정 저장";
+  $("panel-news").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function deleteNewsImage(id) {
+  const imgs = await dbApi.getDocs(dbApi.collection(db, "news", id, "images"));
+  for (const x of imgs.docs) await dbApi.deleteDoc(x.ref);
+}
+
+async function loadNews() {
+  const q = dbApi.query(dbApi.collection(db, "news"), dbApi.orderBy("createdAt", "desc"));
+  const snap = await dbApi.getDocs(q);
+  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  list.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const box = $("admin-news");
+  box.innerHTML = "";
+  if (!list.length) { box.appendChild(el("p", "muted", "아직 올린 학원소식이 없어요. (지금은 info.js 에 적어 둔 소식만 보여요)")); return; }
+  const ul = el("ul", "admin-list");
+  list.forEach((n) => {
+    const li = el("li");
+    const info = el("div", "admin-info");
+    const top = el("strong");
+    const tags = el("span", "news-tags");
+    (n.divisions || []).forEach((k) => tags.appendChild(el("span", "tag", DIV_NAMES[k] || k)));
+    top.appendChild(tags);
+    top.appendChild(document.createTextNode(n.title));
+    info.appendChild(top);
+    info.appendChild(el("span", "muted", String(n.date || "").replace(/-/g, ".") + (n.hasImage ? " · 사진 있음" : "") + (n.body ? " · " + n.body.replace(/\s+/g, " ").slice(0, 40) : "")));
+    li.appendChild(info);
+    const act = el("div", "admin-actions");
+    act.appendChild(btn("수정", "", () => startEdit(n)));
+    act.appendChild(btn("삭제", "danger", async () => {
+      if (!confirm("'" + n.title + "' 소식을 지울까요?")) return;
+      try {
+        await deleteNewsImage(n.id);
+        await dbApi.deleteDoc(dbApi.doc(db, "news", n.id));
+        if (editing && editing.id === n.id) resetNewsForm();
+        say("소식을 지웠어요.", "ok");
+        await loadNews();
+      } catch (err) { say(errorText(err), "error"); }
+    }));
+    li.appendChild(act);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+newsForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const divisions = Array.from(newsForm.querySelectorAll("input[name=div]:checked")).map((c) => c.value);
+  if (!divisions.length) { say("초등부·중등부·고등부 중 올릴 곳을 하나 이상 골라 주세요.", "error"); return; }
+  const file = newsForm.file.files && newsForm.file.files[0];
+  const removeImage = newsForm.removeImage.checked && !file;
+  const submit = newsForm.querySelector("button[type=submit]");
+  submit.disabled = true;
+  try {
+    say(file ? "사진 줄이는 중..." : "저장하는 중...");
+    const s = file ? await shrink(file) : null;
+    const data = {
+      divisions,
+      date: newsForm.date.value,
+      title: newsForm.title.value.trim(),
+      body: newsForm.body.value.trim(),
+      hasImage: s ? true : (editing && !removeImage ? !!editing.hasImage : false),
+      updatedAt: dbApi.serverTimestamp()
+    };
+    let id;
+    if (editing) {
+      id = editing.id;
+      await dbApi.updateDoc(dbApi.doc(db, "news", id), data);
+      if (removeImage) await deleteNewsImage(id);
+    } else {
+      data.createdAt = dbApi.serverTimestamp();
+      id = (await dbApi.addDoc(dbApi.collection(db, "news"), data)).id;
+    }
+    if (s) {
+      say("사진 올리는 중...");
+      await dbApi.setDoc(dbApi.doc(db, "news", id, "images", "0"), {
+        w: s.w, h: s.h, type: "image/jpeg", data: dbApi.Bytes.fromUint8Array(s.bytes)
+      });
+    }
+    const wasEdit = !!editing;
+    resetNewsForm();
+    say(wasEdit ? "소식을 고쳤어요." : "소식을 올렸어요. " + divisions.map((k) => DIV_NAMES[k]).join("·") + " 페이지에서 확인해 보세요.", "ok");
+    await loadNews();
+  } catch (err) { say(err.code ? errorText(err) : String(err.message || err), "error"); }
+  submit.disabled = false;
+});

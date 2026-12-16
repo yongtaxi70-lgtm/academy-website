@@ -185,9 +185,31 @@ a { color: inherit; }
 .step p { margin: 0; color: var(--muted); }
 
 .notices { list-style: none; margin: 0; padding: 0 26px; background: var(--cream-2); border: 1px solid var(--line); border-radius: var(--radius); }
-.notices li { display: flex; justify-content: space-between; gap: 16px; padding: 20px 4px; border-bottom: 1px solid var(--line); }
+.notices li { padding: 0; border-bottom: 1px solid var(--line); }
+.notices li.empty { padding: 20px 4px; }
 .notices li:last-child { border-bottom: 0; }
 .notices time { color: var(--muted); white-space: nowrap; }
+.news-head { display: flex; align-items: center; gap: 16px; width: 100%; padding: 20px 4px; font: inherit; color: inherit; text-align: left; background: none; border: 0; }
+button.news-head { cursor: pointer; }
+button.news-head:hover .notice-title { color: var(--green); }
+.news-head .notice-title { flex: 1; min-width: 0; font-weight: 600; }
+.news-new { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--gold, #c9a24a); color: #fff; font-size: 0.72rem; font-weight: 800; vertical-align: 2px; }
+.news-arrow { color: var(--muted); transition: transform 0.2s; }
+.news-item.open .news-arrow { transform: rotate(180deg); }
+.news-body { padding: 0 4px 24px; }
+.news-body p { margin: 0; white-space: pre-line; line-height: 1.75; }
+.news-image { margin: 16px 0 0; }
+.news-image img { display: block; max-width: min(100%, 760px); height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.news-box .section-more { margin-top: 20px; text-align: center; }
+@media (max-width: 640px) {
+  #admin-news .admin-list li { flex-wrap: wrap; }
+  #admin-news .admin-actions { margin-left: auto; }
+  .notices { padding: 0 16px; }
+  .news-head { flex-wrap: wrap; gap: 4px 10px; }
+  .news-head .notice-title { flex-basis: calc(100% - 30px); }
+  .news-head time { order: 3; font-size: 0.88rem; }
+  .news-head .news-arrow { order: 2; margin-left: auto; }
+}
 
 /* ---------- 상담 ---------- */
 .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
@@ -250,6 +272,18 @@ a { color: inherit; }
 .badge:empty { display: none; }
 .video-form { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; align-items: end; }
 .video-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+.video-form .full { grid-column: 1 / -1; }
+.video-form textarea { min-height: 140px; resize: vertical; line-height: 1.6; }
+.div-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; border: 0; margin: 0; padding: 0; font-weight: 600; font-size: 0.92rem; }
+.div-checks legend { padding: 0; margin-bottom: 8px; }
+.div-checks label { flex-direction: row; align-items: center; gap: 6px; font-weight: 500; font-size: 1rem; }
+.div-checks input { width: 18px; height: 18px; accent-color: var(--green); }
+.video-form label.check-line { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
+.check-line input { width: 18px; height: 18px; accent-color: var(--green); }
+.form-actions { display: flex; gap: 10px; align-items: center; }
+.edit-note { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff7e0; border: 1px solid #ecd9a0; font-weight: 600; }
+.news-tags { display: inline-flex; gap: 4px; margin-right: 6px; }
+.news-tags .tag { background: var(--green); color: var(--cream); font-size: 0.72rem; padding: 1px 9px; }
 #verify-btn { display: block; margin: 0 auto 20px; }
 
 /* ---------- 바닥글 ---------- */
