@@ -366,19 +366,24 @@
     resW.parentNode.hidden = true;
     resW.appendChild(el("div", "cards result-cards"));
 
-    if (A.reviews && A.reviews.length) {
+    const hasReviews = A.reviews && A.reviews.length;
+    if (hasReviews || A.reviewLink) {
       const rw = section("reviews", "REVIEW", "수강 후기", "section-dark");
-      const rg = cardGrid(rw, A.reviews.slice(0, A.reviewCount || 2), function (r) {
-        const c = el("figure", "card review");
-        c.appendChild(el("blockquote", "", r.text));
-        c.appendChild(el("figcaption", "", "— " + (r.who || "")));
-        return c;
-      });
-      rg.classList.add("review-cards");
+      if (hasReviews) {
+        const rg = cardGrid(rw, A.reviews.slice(0, A.reviewCount || 2), function (r) {
+          const c = el("figure", "card review");
+          c.appendChild(el("blockquote", "", r.text));
+          c.appendChild(el("figcaption", "", "— " + (r.who || "")));
+          return c;
+        });
+        rg.classList.add("review-cards");
+      } else {
+        rw.appendChild(el("p", "review-lead", "학부모님과 학생들이 남겨 주신 실제 방문 후기를 네이버 플레이스에서 확인해 보세요."));
+      }
       const rl = A.reviewLink || A.mapLink;
       if (rl) {
         const more = el("p", "section-more");
-        const b = link(rl, "리뷰 더 보기 →", "btn btn-primary");
+        const b = link(rl, hasReviews ? "리뷰 더 보기 →" : "네이버 리뷰 보기 →", "btn btn-primary");
         b.target = "_blank"; b.rel = "noopener";
         more.appendChild(b);
         rw.appendChild(more);
@@ -435,24 +440,6 @@
     }
 
     cardGrid(section("vision", "OUR VISION", "우리가 꿈꾸는 교육", "section-dark"), A.vision, textCard);
-
-    if (A.teachers && A.teachers.length) {
-      cardGrid(section("teachers", "TEACHERS", "강사진"), A.teachers, function (t) {
-        const c = el("div", "card teacher");
-        const ph = el("div", "teacher-photo");
-        if (t.photo) {
-          const img = el("img"); img.src = t.photo; img.alt = t.name || ""; img.loading = "lazy";
-          ph.appendChild(img);
-        } else {
-          ph.textContent = (t.name || "").replace(/\[.*?\]\s*/, "").charAt(0) || "T";
-        }
-        c.appendChild(ph);
-        if (t.role) c.appendChild(el("span", "tag", t.role));
-        c.appendChild(el("h3", "", t.name));
-        c.appendChild(el("p", "", t.text));
-        return c;
-      });
-    }
 
     // 교습비 게시표
     const T = A.tuition;

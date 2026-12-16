@@ -27,7 +27,7 @@ const ACADEMY = {
 
   phone: "02-784-0579",
   address: "서울시 동작구 여의대방로 208, 2~4층",
-  hours: "평일 15:00 ~ 22:00 · 토 10:00 ~",
+  hours: "평일 14:00 ~ 22:00 · 토 10:00 ~",
   regNo: "교육청 학원등록번호 제2664호",
 
   // 교습비 게시표 (학원법 제15조제3항에 따른 게시). 숫자만 바꾸면 표가 바뀌어요.
@@ -102,7 +102,7 @@ const ACADEMY = {
   space: [
     { photo: "images/space-desk.jpg", caption: "안내 데스크" },
     { photo: "images/space-class.jpg", caption: "강의실" },
-    { photo: "images/space-room.jpg", caption: "클리닉실" },
+    { photo: "images/space-room.jpg", caption: "자습실" },
     { photo: "images/space-books.jpg", caption: "원장 집필 교재" }
   ],
 
@@ -112,14 +112,10 @@ const ACADEMY = {
     { title: "학생들의 멘토가 되는 학원", text: "소장님의 1:1 입시 상담과 학교별 설명회로, 성적 너머 진로와 고민까지 함께 나눕니다." }
   ],
 
-  // 강사진 (photo 에는 사진 파일 이름, 없으면 "" / 비어 있으면 [] 로 두면 칸이 숨겨져요)
-  // 예: { name: "이보슬 원장", role: "대표 강사", text: "경력과 소개", photo: "" }
-  teachers: [],
-
   // 첫 화면 후기 (없으면 [] 로 두면 칸이 숨겨져요). 앞에서 2개만 보여요.
   // 예: { text: "후기 내용", who: "중2 학부모" }
   // reviewLink: '리뷰 더 보기' 버튼이 가는 주소 (네이버 플레이스 리뷰 주소를 넣어 주세요. 비어 있으면 지도 검색으로 가요)
-  reviewLink: "",
+  reviewLink: "https://m.place.naver.com/place/1295623/review/visitor",
   reviews: [],
 
   // ---------- 학부별 (초등부 / 중등부 / 고등부) ----------
