@@ -27,6 +27,16 @@ service cloud.firestore {
       }
     }
 
+    // 학원소식(초·중·고등부): 누구나 볼 수 있고, 관리자만 올리고 고치고 지울 수 있어요.
+    match /news/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /images/{img} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
     // 방문자 수: 누구나 하루 숫자를 1씩만 올릴 수 있고, 보는 것은 관리자만 할 수 있어요.
     match /stats/{day} {
       allow read, delete: if isAdmin();

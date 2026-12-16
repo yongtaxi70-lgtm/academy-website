@@ -225,17 +225,77 @@
     box.appendChild(ul);
     w.appendChild(box);
   }
+  // 학원소식: info.js 에 적은 소식 + 관리자 페이지에서 올린 소식(news.js 가 불러와요)
+  let newsBox = null, newsStatic = [], newsShown = 10;
   function newsList(w, items) {
+    newsBox = el("div", "news-box");
+    w.appendChild(newsBox);
+    newsStatic = (items || []).map(function (n) { return { title: n.title, date: n.date, body: n.body || "" }; });
+    drawNews(newsStatic);
+  }
+  function fmtDate(d) { return String(d || "").replace(/-/g, "."); }
+  function isNew(d) {
+    const t = Date.parse(String(d || "") + "T00:00:00+09:00");
+    return t && Date.now() - t < 7 * 86400000;
+  }
+  function drawNews(list) {
+    if (!newsBox) return;
+    newsBox.innerHTML = "";
     const ul = el("ul", "notices");
-    (items || []).forEach(function (n) {
-      const li = el("li");
-      li.appendChild(el("span", "notice-title", n.title));
-      li.appendChild(el("time", "", n.date));
+    list.slice(0, newsShown).forEach(function (n) {
+      const li = el("li", "news-item");
+      const rich = !!(n.body || n.hasImage);
+      const head = el(rich ? "button" : "div", "news-head");
+      if (rich) { head.type = "button"; head.setAttribute("aria-expanded", "false"); }
+      const t = el("span", "notice-title");
+      if (isNew(n.date)) t.appendChild(el("span", "news-new", "NEW"));
+      t.appendChild(document.createTextNode(n.title));
+      head.appendChild(t);
+      head.appendChild(el("time", "", fmtDate(n.date)));
+      if (rich) head.appendChild(el("span", "news-arrow", "▾"));
+      li.appendChild(head);
+      if (rich) {
+        const panel = el("div", "news-body");
+        panel.hidden = true;
+        if (n.body) panel.appendChild(el("p", "", n.body));
+        let loaded = false;
+        head.addEventListener("click", function () {
+          const open = panel.hidden;
+          panel.hidden = !open;
+          li.classList.toggle("open", open);
+          head.setAttribute("aria-expanded", String(open));
+          if (open && n.hasImage && !loaded && n.loadImage) {
+            loaded = true;
+            const fig = el("figure", "news-image");
+            panel.appendChild(fig);
+            n.loadImage().then(function (src) {
+              if (!src) { fig.remove(); return; }
+              const img = el("img"); img.src = src; img.alt = n.title;
+              fig.appendChild(img);
+            }).catch(function () { fig.remove(); });
+          }
+        });
+        li.appendChild(panel);
+      }
       ul.appendChild(li);
     });
     if (!ul.children.length) ul.appendChild(el("li", "empty", "아직 소식이 없어요."));
-    w.appendChild(ul);
+    newsBox.appendChild(ul);
+    if (list.length > newsShown) {
+      const more = el("p", "section-more");
+      const b = el("button", "btn btn-ghost", "소식 더 보기");
+      b.type = "button";
+      b.addEventListener("click", function () { newsShown += 10; drawNews(list); });
+      more.appendChild(b);
+      newsBox.appendChild(more);
+    }
   }
+  // news.js 가 관리자 페이지에서 올린 소식을 넘겨줘요 (최신 날짜가 위로)
+  window.renderNews = function (items) {
+    const all = (items || []).concat(newsStatic);
+    all.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")) || ((b.created || 0) - (a.created || 0)); });
+    drawNews(all);
+  };
 
   // ---------------- 첫 화면 청록 물결 (초록 ↔ 밝은 바탕 번갈아) ----------------
   function heroWaves(hero) {
