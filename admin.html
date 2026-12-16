@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=38">
+  <link rel="stylesheet" href="style.css?v=39">
 </head>
 <body data-page="admin">
   <header id="site-header"></header>
@@ -39,16 +39,6 @@
         </form>
 
         <div id="admin-panel" hidden>
-          <div id="panel-stats" class="admin-card">
-            <h3>방문자 수</h3>
-            <div id="stats-tiles" class="stats-tiles"></div>
-            <table class="stats-table">
-              <thead><tr><th>날짜</th><th>방문자</th><th>페이지뷰</th></tr></thead>
-              <tbody id="stats-rows"></tbody>
-            </table>
-            <p class="muted stats-note">방문자: 하루에 같은 컴퓨터·휴대폰은 한 번만 세요. 페이지뷰: 페이지를 연 횟수예요. 이 관리자 페이지에 로그인한 기기는 세지 않아요.</p>
-          </div>
-
           <div id="panel-news" class="admin-card">
             <h3 id="news-form-title">학원소식 올리기</h3>
             <form id="news-form" class="video-form">
@@ -123,14 +113,25 @@
             <h3>올린 링크</h3>
             <div id="admin-videos"></div>
           </div>
+
+          <div id="panel-stats" class="admin-card">
+            <h3>방문자 수</h3>
+            <div id="stats-tiles" class="stats-tiles"></div>
+            <table class="stats-table">
+              <thead><tr><th>날짜</th><th>방문자</th><th>페이지뷰</th></tr></thead>
+              <tbody id="stats-rows"></tbody>
+            </table>
+            <button id="stats-toggle" type="button" class="stats-toggle" hidden></button>
+            <p class="muted stats-note">방문자: 하루에 같은 컴퓨터·휴대폰은 한 번만 세요. 페이지뷰: 페이지를 연 횟수예요. 이 관리자 페이지에 로그인한 기기는 세지 않아요.</p>
+          </div>
         </div>
       </div>
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="info.js?v=38"></script>
-  <script src="firebase-config.js?v=38"></script>
-  <script src="script.js?v=38"></script>
+  <script src="info.js?v=39"></script>
+  <script src="firebase-config.js?v=39"></script>
+  <script src="script.js?v=39"></script>
   <script type="module" src="admin.js"></script>
 </body>
 </html>
