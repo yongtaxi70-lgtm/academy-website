@@ -177,8 +177,6 @@ a { color: inherit; }
 .timeline li::before { content: ""; position: absolute; left: -33px; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--cream); border: 3px solid var(--green); }
 .timeline strong { min-width: 70px; font-size: 1.1rem; color: var(--green); }
 
-.teacher-photo { width: 96px; height: 96px; border-radius: 50%; background: var(--cream); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; overflow: hidden; margin-bottom: 16px; }
-.teacher-photo img { width: 100%; height: 100%; object-fit: cover; }
 
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .step { background: var(--cream-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
@@ -384,3 +382,12 @@ a.result-card:hover { transform: translateY(-3px); }
 .stats-table th { background: var(--cream-2); color: var(--green); font-size: 0.9rem; }
 .stats-note { margin: 12px 0 0; font-size: 0.85rem; }
 @media (max-width: 700px) { .stats-tiles { grid-template-columns: 1fr 1fr; } }
+.schedule { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 28px; }
+.schedule-title { margin: 0 0 14px; color: var(--green); font-size: 1.1rem; }
+.schedule-scroll { overflow-x: auto; }
+.schedule-table { width: 100%; border-collapse: collapse; min-width: 420px; }
+.schedule-table th, .schedule-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.schedule-table thead th { background: var(--green); color: var(--cream); font-weight: 700; }
+.schedule-table tbody th { color: var(--green); font-weight: 700; }
+.schedule-note { margin: 12px 0 0; color: var(--muted); font-size: 0.92rem; word-break: keep-all; }
+.review-lead { text-align: center; color: var(--cream); opacity: .85; font-size: 1.05rem; margin: 0; }
