@@ -68,6 +68,8 @@ if (!ready) {
       await loadResults();
       say("");
       panel.hidden = false;
+      localStorage.setItem("et-no-count", "1"); // 관리자 기기는 방문자 수에서 빼요
+      loadStats().catch((err) => { console.warn(err); $("stats-rows").innerHTML = '<tr><td colspan="3">방문자 수를 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</td></tr>'; });
     } catch (err) {
       panel.hidden = true;
       if (!user.emailVerified) {
@@ -222,3 +224,40 @@ $("result-form").addEventListener("submit", async (e) => {
   } catch (err) { say(err.code ? errorText(err) : String(err.message || err), "error"); }
   submit.disabled = false;
 });
+
+// 방문자 수 (최근 30일)
+function kstDay(offset) {
+  const d = new Date(Date.now() + offset * 86400000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+async function loadStats() {
+  const days = [];
+  for (let i = 0; i < 30; i++) days.push(kstDay(-i));
+  const snaps = await Promise.all(days.map((k) => dbApi.getDoc(dbApi.doc(db, "stats", k))));
+  const map = {};
+  snaps.forEach((d) => { if (d.exists()) map[d.id] = d.data(); });
+  const v = (k) => (map[k] && map[k].visitors) || 0;
+  const pv = (k) => (map[k] && map[k].views) || 0;
+  let week = 0, month = 0;
+  for (let i = 0; i < 30; i++) { const k = kstDay(-i); if (i < 7) week += v(k); month += v(k); }
+  const tiles = $("stats-tiles");
+  tiles.innerHTML = "";
+  [["오늘", v(kstDay(0)), pv(kstDay(0))], ["어제", v(kstDay(-1)), pv(kstDay(-1))], ["최근 7일", week], ["최근 30일", month]].forEach((t) => {
+    const c = el("div", "stats-tile");
+    c.appendChild(el("span", "stats-label", t[0]));
+    c.appendChild(el("strong", "", t[1].toLocaleString("ko-KR") + "명"));
+    if (t[2] !== undefined) c.appendChild(el("span", "stats-sub", "페이지뷰 " + t[2].toLocaleString("ko-KR")));
+    tiles.appendChild(c);
+  });
+  const rows = $("stats-rows");
+  rows.innerHTML = "";
+  for (let i = 0; i < 14; i++) {
+    const k = kstDay(-i);
+    const tr = el("tr");
+    const wd = "일월화수목금토"[new Date(k + "T12:00:00+09:00").getUTCDay()];
+    tr.appendChild(el("td", "", k.slice(5).replace("-", "/") + " (" + wd + ")" + (i === 0 ? " 오늘" : "")));
+    tr.appendChild(el("td", "", String(v(k))));
+    tr.appendChild(el("td", "", String(pv(k))));
+    rows.appendChild(tr);
+  }
+}
