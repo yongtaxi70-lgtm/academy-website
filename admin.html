@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=35">
 </head>
 <body data-page="admin">
   <header id="site-header"></header>
@@ -16,7 +16,7 @@
       <div class="wrap">
         <p class="kicker">ADMIN</p>
         <h1>관리자 페이지</h1>
-        <p class="sub-hero-text">시험 결과와 선생님별 수업 영상(네이버 카페 링크)을 여기서 관리해요.</p>
+        <p class="sub-hero-text">방문자 수, 시험 결과, 선생님별 수업 영상(네이버 카페 링크)을 여기서 관리해요.</p>
       </div>
     </section>
 
@@ -39,6 +39,16 @@
         </form>
 
         <div id="admin-panel" hidden>
+          <div id="panel-stats" class="admin-card">
+            <h3>방문자 수</h3>
+            <div id="stats-tiles" class="stats-tiles"></div>
+            <table class="stats-table">
+              <thead><tr><th>날짜</th><th>방문자</th><th>페이지뷰</th></tr></thead>
+              <tbody id="stats-rows"></tbody>
+            </table>
+            <p class="muted stats-note">방문자: 하루에 같은 컴퓨터·휴대폰은 한 번만 세요. 페이지뷰: 페이지를 연 횟수예요. 이 관리자 페이지에 로그인한 기기는 세지 않아요.</p>
+          </div>
+
           <div id="panel-results" class="admin-card">
             <h3>시험 결과 올리기 (성적표 이미지)</h3>
             <form id="result-form" class="video-form">
@@ -86,9 +96,9 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="info.js?v=34"></script>
-  <script src="firebase-config.js?v=34"></script>
-  <script src="script.js?v=34"></script>
+  <script src="info.js?v=35"></script>
+  <script src="firebase-config.js?v=35"></script>
+  <script src="script.js?v=35"></script>
   <script type="module" src="admin.js"></script>
 </body>
 </html>
