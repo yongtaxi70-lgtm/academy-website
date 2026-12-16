@@ -384,3 +384,11 @@ a.result-card:hover { transform: translateY(-3px); }
 .stats-table th { background: var(--cream-2); color: var(--green); font-size: 0.9rem; }
 .stats-note { margin: 12px 0 0; font-size: 0.85rem; }
 @media (max-width: 700px) { .stats-tiles { grid-template-columns: 1fr 1fr; } }
+.schedule { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 28px; }
+.schedule-title { margin: 0 0 14px; color: var(--green); font-size: 1.1rem; }
+.schedule-scroll { overflow-x: auto; }
+.schedule-table { width: 100%; border-collapse: collapse; min-width: 420px; }
+.schedule-table th, .schedule-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.schedule-table thead th { background: var(--green); color: var(--cream); font-weight: 700; }
+.schedule-table tbody th { color: var(--green); font-weight: 700; }
+.schedule-note { margin: 12px 0 0; color: var(--muted); font-size: 0.92rem; word-break: keep-all; }

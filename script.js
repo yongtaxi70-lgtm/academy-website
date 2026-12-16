@@ -525,7 +525,27 @@
     subHero(d.en || "", d.label || "", d.intro, DIV_SUB);
 
     newsList(section("news", "NEWS", "학원소식"), d.news);
-    cardGrid(section("programs", "PROGRAM", "교육프로그램", "section-alt"), d.programs, textCard);
+    const pw = section("programs", "PROGRAM", "교육프로그램", "section-alt");
+    // 시간표 / 반 구성 표 (info.js 의 schedule)
+    if (d.schedule && d.schedule.rows) {
+      const box = el("div", "schedule");
+      if (d.schedule.title) box.appendChild(el("h3", "schedule-title", d.schedule.title));
+      const wrap = el("div", "schedule-scroll");
+      const t = el("table", "schedule-table");
+      const thead = el("thead"), hr = el("tr");
+      (d.schedule.head || []).forEach(function (h) { hr.appendChild(el("th", "", h)); });
+      thead.appendChild(hr); t.appendChild(thead);
+      const tb = el("tbody");
+      d.schedule.rows.forEach(function (r) {
+        const tr = el("tr");
+        r.forEach(function (c, i) { tr.appendChild(el(i ? "td" : "th", "", c)); });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+      if (d.schedule.note) box.appendChild(el("p", "schedule-note", d.schedule.note));
+      pw.appendChild(box);
+    }
+    cardGrid(pw, d.programs, textCard);
 
     const sw2 = section("system", "SYSTEM", "입학 / 관리 시스템");
     const steps = el("ol", "steps");
