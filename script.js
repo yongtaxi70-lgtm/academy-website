@@ -138,7 +138,7 @@
     call.setAttribute("aria-label", "전화 상담");
     document.body.appendChild(call);
   }
-  if (A.name) document.title = (document.title ? document.title + " | " : "") + A.name;
+  if (A.name && document.title.indexOf(A.name) === -1) document.title = (document.title ? document.title + " | " : "") + A.name;
 
   // ---------------- 공통 조각 ----------------
   const main = document.getElementById("page");
