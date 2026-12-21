@@ -144,7 +144,7 @@ form.addEventListener("submit", async (e) => {
   const v = (k) => String(form[k].value || "").trim();
   const digits = v("phone").replace(/[^0-9]/g, "");
   if (!v("name")) { say("학생 이름을 적어 주세요.", "error"); form.name.focus(); return; }
-  if (!v("grade")) { say("현재 학년을 골라 주세요.", "error"); form.grade.focus(); return; }
+  if (!v("grade")) { say("지금 현재 학년을 선택해 주세요.", "error"); form.grade.focus(); return; }
   if (!/^0\d{8,10}$/.test(digits)) { say("학부모 연락처를 확인해 주세요. (예: 010-1234-5678)", "error"); form.phone.focus(); return; }
   if (!picked) { say("레벨테스트 날짜와 시간을 골라 주세요.", "error"); $("lt-days").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   if (!form.agree.checked) { say("개인정보 수집·이용에 동의해 주셔야 신청할 수 있어요.", "error"); form.agree.focus(); return; }
