@@ -607,3 +607,6 @@ a.result-card:hover { transform: translateY(-3px); }
 .lt-cal .lt-day:disabled .lt-day-date { color: #c4c4c4; font-weight: 500; }
 .lt-cal .lt-day-free { color: #c2412f !important; font-size: 0.66rem; }
 .lt-days { display: block; }
+.lt-cal .lt-day-free.off { color: #9a9a9a !important; }
+.lt-closed-help { margin: -6px 0 14px; font-size: 0.9rem; }
+#lt-closed-form { margin-bottom: 8px; }

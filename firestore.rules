@@ -72,7 +72,14 @@ service cloud.firestore {
       allow create: if slot.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]_(1[0-9]|20)$')
         && request.resource.data.keys().hasOnly(['app', 'date'])
         && request.resource.data.date == slot.split('_')[0]
+        && !exists(/databases/$(database)/documents/ltclosed/$(slot.split('_')[0]))
         && getAfter(/databases/$(database)/documents/leveltests/$(request.resource.data.app)).data.slot == slot;
+    }
+
+    // 레벨테스트 쉬는 날(방학·명절): 누구나 볼 수 있고, 관리자만 넣고 지울 수 있어요.
+    match /ltclosed/{day} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // 방문자 수: 누구나 하루 숫자를 1씩만 올릴 수 있고, 보는 것은 관리자만 할 수 있어요.

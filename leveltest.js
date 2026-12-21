@@ -1,7 +1,7 @@
 // 레벨테스트 신청서: 날짜·시간을 골라 Firebase(leveltests)에 저장해요. 관리자 페이지에서만 볼 수 있어요. (고칠 필요 없어요)
 // 고른 시간은 ltslots 에 "찼어요" 표시만 남겨서(이름·연락처 없이) 다른 분이 같은 시간을 고르지 못하게 해요.
 import { ready, db, dbApi } from "./fb.js";
-import { SLOT_HOURS, MONTHS, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=47";
+import { SLOT_HOURS, MONTHS, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=48";
 
 const $ = (id) => document.getElementById(id);
 const form = $("lt-form");
@@ -35,6 +35,7 @@ function prettyPhone(n) {
 // ---------------- 날짜·시간 고르기 ----------------
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 let taken = new Set();
+let closed = new Set(); // 학원 쉬는 날 (관리자 페이지에서 지정)
 let pickedDay = "";
 let picked = "";
 
@@ -53,13 +54,15 @@ function monthDays(i) {
   return out;
 }
 function openDay(d) {
-  return d > kstToday() && SLOT_HOURS[weekday(d)].length > 0;
+  return d > kstToday() && SLOT_HOURS[weekday(d)].length > 0 && !closed.has(d);
 }
 async function loadTaken() {
   if (!ready) return;
   const q = dbApi.query(dbApi.collection(db, "ltslots"), dbApi.where("date", ">", kstToday()));
   const snap = await dbApi.getDocs(q);
   taken = new Set(snap.docs.map((d) => d.id));
+  const cq = dbApi.query(dbApi.collection(db, "ltclosed"), dbApi.where("date", ">", kstToday()));
+  closed = new Set((await dbApi.getDocs(cq)).docs.map((d) => d.id));
 }
 
 function freeCount(d) {
@@ -89,6 +92,7 @@ function drawDays() {
     b.type = "button";
     b.appendChild(el("span", "lt-day-date", String(Number(d.slice(8)))));
     if (open && !free) b.appendChild(el("span", "lt-day-free", "마감"));
+    else if (closed.has(d) && d > kstToday() && SLOT_HOURS[wd].length) b.appendChild(el("span", "lt-day-free off", "휴무"));
     b.disabled = !free;
     b.addEventListener("click", () => { pickedDay = d; drawDays(); drawTimes(); });
     cal.appendChild(b);
@@ -121,7 +125,8 @@ function showPicked() {
 
 async function refreshSlots() {
   try { await loadTaken(); } catch (err) { console.warn(err); }
-  if (picked && taken.has(picked)) picked = "";
+  if (picked && (taken.has(picked) || closed.has(picked.slice(0, 10)))) picked = "";
+  if (pickedDay && closed.has(pickedDay)) pickedDay = "";
   drawDays(); drawTimes(); showPicked();
 }
 // 이번 달에 고를 수 있는 날이 없으면(월말) 다음 달부터 보여줘요
