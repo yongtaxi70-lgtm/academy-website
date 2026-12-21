@@ -1,7 +1,7 @@
 // 관리자 페이지: 레벨테스트 신청, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
 import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=44";
-import { slotLabel } from "./leveltest-slots.js?v=47";
+import { slotLabel, addDays, weekday } from "./leveltest-slots.js?v=48";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("admin-msg");
@@ -72,6 +72,7 @@ if (!ready) {
       await loadPopups();
       say("");
       panel.hidden = false;
+      loadClosed().catch((err) => { console.warn(err); $("lt-closed-list").innerHTML = '<p class="muted">쉬는 날을 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</p>'; });
       loadLevelTests().catch((err) => { console.warn(err); $("admin-leveltests").innerHTML = '<p class="muted">레벨테스트 신청을 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</p>'; });
       localStorage.setItem("et-no-count", "1"); // 관리자 기기는 방문자 수에서 빼요
       loadStats().catch((err) => { console.warn(err); $("stats-rows").innerHTML = '<tr><td colspan="3">방문자 수를 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</td></tr>'; });
@@ -692,4 +693,65 @@ $("pop-lt-link").addEventListener("click", () => {
   popForm.linkUrl.value = "leveltest.html";
   if (!popForm.linkText.value.trim()) popForm.linkText.value = "레벨테스트 신청하기";
   popForm.linkUrl.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+// ---------------- 레벨테스트 쉬는 날 ----------------
+// ltclosed/{YYYY-MM-DD} 하루에 하나씩 저장해요. 신청서 달력에서 그 날짜는 "휴무"가 돼요.
+const WDK = "일월화수목금토";
+function dayText(d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8)) + "(" + WDK[weekday(d)] + ")"; }
+
+async function loadClosed() {
+  const q = dbApi.query(dbApi.collection(db, "ltclosed"), dbApi.where("date", ">=", kstDay(0)), dbApi.orderBy("date"));
+  const snap = await dbApi.getDocs(q);
+  const days = snap.docs.map((d) => ({ date: d.id, reason: d.data().reason || "" }));
+  // 이어진 날짜 + 같은 사유는 한 줄로 묶어요
+  const groups = [];
+  days.forEach((d) => {
+    const g = groups[groups.length - 1];
+    if (g && g.reason === d.reason && addDays(g.to, 1) === d.date) { g.to = d.date; g.days.push(d.date); }
+    else groups.push({ from: d.date, to: d.date, reason: d.reason, days: [d.date] });
+  });
+  const box = $("lt-closed-list");
+  box.innerHTML = "";
+  if (!groups.length) { box.appendChild(el("p", "muted lt-empty", "앞으로 지정된 쉬는 날이 없어요.")); return; }
+  const ul = el("ul", "admin-list");
+  groups.forEach((g) => {
+    const li = el("li");
+    const info = el("div", "admin-info");
+    info.appendChild(el("strong", "", dayText(g.from) + (g.to !== g.from ? " ~ " + dayText(g.to) + " · " + g.days.length + "일" : "")));
+    if (g.reason) info.appendChild(el("span", "muted", g.reason));
+    li.appendChild(info);
+    const act = el("div", "admin-actions");
+    act.appendChild(btn("삭제", "danger", async () => {
+      if (!confirm(dayText(g.from) + (g.to !== g.from ? " ~ " + dayText(g.to) : "") + " 쉬는 날을 지울까요? 그 날짜에 다시 신청을 받아요.")) return;
+      try {
+        const batch = dbApi.writeBatch(db);
+        g.days.forEach((d) => batch.delete(dbApi.doc(db, "ltclosed", d)));
+        await batch.commit();
+        await loadClosed();
+      } catch (err) { say(errorText(err), "error"); }
+    }));
+    li.appendChild(act);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+$("lt-closed-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const from = f.from.value, to = f.to.value || f.from.value;
+  if (!from) return;
+  if (to < from) { say("마지막 날이 시작일보다 빨라요.", "error"); return; }
+  const days = [];
+  for (let d = from; d <= to && days.length <= 200; d = addDays(d, 1)) days.push(d);
+  if (days.length > 120) { say("한 번에 120일까지만 넣을 수 있어요.", "error"); return; }
+  try {
+    const batch = dbApi.writeBatch(db);
+    days.forEach((d) => batch.set(dbApi.doc(db, "ltclosed", d), { date: d, reason: f.reason.value.trim() }));
+    await batch.commit();
+    f.reset();
+    say("쉬는 날을 추가했어요. (" + days.length + "일)", "ok");
+    await loadClosed();
+  } catch (err) { say(errorText(err), "error"); }
 });
