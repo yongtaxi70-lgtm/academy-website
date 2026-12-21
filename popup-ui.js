@@ -35,9 +35,24 @@ function richText(cls, text) {
 }
 
 export function safeLink(url) {
-  const u = String(url || "").trim();
-  return /^(https?:\/\/|tel:)/i.test(u) ? u : "";
+  let u = String(url || "").trim();
+  // 전화번호만 적어도 전화 링크로 바꿔요 (예: 02-784-0579 → tel:027840579)
+  if (/^[0-9\-\s()+]{7,}$/.test(u)) u = "tel:" + u;
+  if (/^tel:/i.test(u)) {
+    let n = u.slice(4).replace(/[^0-9+]/g, "");
+    if (/^[1-9][0-9]{6,7}$/.test(n)) n = "02" + n; // 지역번호가 없으면 서울(02)로
+    return n.length >= 7 ? "tel:" + n : "";
+  }
+  return /^https?:\/\//i.test(u) ? u : "";
 }
+
+// 02-784-0579 처럼 보기 좋게
+function prettyPhone(n) {
+  if (/^02\d{7,8}$/.test(n)) return n.replace(/^(02)(\d{3,4})(\d{4})$/, "$1-$2-$3");
+  return n.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+}
+// 전화를 걸 수 없는 컴퓨터에서는 번호를 보여주고 복사해 줘요
+const canCall = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 
 // 화면에 보여줄 배경을 골라요. 'random'(또는 빈 값)인 팝업은 열 때마다 다른 배경이 나와요.
 // 한 화면에 여러 개가 뜨면 서로 겹치지 않게, 지난번 첫 배경과도 다르게 골라요.
@@ -96,6 +111,19 @@ export function popupCard(p, design, imageSrc) {
     a.href = href;
     if (!/^tel:/i.test(href) && !href.startsWith(location.origin)) { a.target = "_blank"; a.rel = "noopener"; }
     inner.appendChild(a);
+    if (/^tel:/i.test(href)) {
+      const num = prettyPhone(href.slice(4));
+      const note = el("p", "pop-call-note");
+      note.hidden = true;
+      inner.appendChild(note);
+      a.addEventListener("click", (e) => {
+        if (canCall()) return;
+        e.preventDefault();
+        note.textContent = "☎ " + num + " 으로 전화 주세요";
+        if (navigator.clipboard) navigator.clipboard.writeText(num).then(() => { note.textContent += " (번호가 복사됐어요)"; }).catch(() => {});
+        note.hidden = false;
+      });
+    }
   }
   card.appendChild(inner);
   return card;

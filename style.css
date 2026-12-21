@@ -460,6 +460,7 @@ a.result-card:hover { transform: translateY(-3px); }
 .pop-hl { color: var(--pop-hl); font-weight: 800; }
 .pop-link { margin-top: auto; padding: 11px 24px; border-radius: 999px; background: var(--pop-btn); color: var(--pop-btn-ink); text-decoration: none; font-weight: 700; font-size: 1.05rem; }
 .pop-text + .pop-link, .pop-title + .pop-link { margin-top: 24px; }
+.pop-call-note { margin: 12px 0 0; padding: 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.9); color: #153832; font-weight: 700; font-size: 1rem; }
 
 /* 1. 딥그린 + 금색 테두리 */
 .pd-forest { --pop-bg: #153832; --pop-ink: #e9e4d6; --pop-title: #e7c873; --pop-hl: #e7c873; --pop-btn: #d4af5a; --pop-btn-ink: #153832; }

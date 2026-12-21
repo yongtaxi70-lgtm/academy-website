@@ -1,6 +1,6 @@
 // 관리자 페이지: 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
-import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js";
+import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=42";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("admin-msg");
@@ -549,8 +549,9 @@ async function loadPopups() {
 
 popForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const linkUrl = popForm.linkUrl.value.trim();
-  if (linkUrl && !safeLink(linkUrl)) { say("버튼 링크는 https:// 또는 tel: 로 시작해야 해요.", "error"); return; }
+  const rawLink = popForm.linkUrl.value.trim();
+  const linkUrl = safeLink(rawLink);
+  if (rawLink && !linkUrl) { say("버튼 링크는 https:// 로 시작하는 주소나 전화번호(예: 02-784-0579)로 적어 주세요.", "error"); return; }
   if (popForm.start.value && popForm.end.value && popForm.start.value > popForm.end.value) { say("마지막 날이 시작일보다 빨라요.", "error"); return; }
   const file = popForm.file.files && popForm.file.files[0];
   const removeImage = popForm.removeImage.checked && !file;
