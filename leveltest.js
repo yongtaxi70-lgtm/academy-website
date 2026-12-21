@@ -1,7 +1,7 @@
 // 레벨테스트 신청서: 날짜·시간을 골라 Firebase(leveltests)에 저장해요. 관리자 페이지에서만 볼 수 있어요. (고칠 필요 없어요)
 // 고른 시간은 ltslots 에 "찼어요" 표시만 남겨서(이름·연락처 없이) 다른 분이 같은 시간을 고르지 못하게 해요.
 import { ready, db, dbApi } from "./fb.js";
-import { SLOT_HOURS, DAYS_AHEAD, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=46";
+import { SLOT_HOURS, MONTHS, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=47";
 
 const $ = (id) => document.getElementById(id);
 const form = $("lt-form");
@@ -38,17 +38,23 @@ let taken = new Set();
 let pickedDay = "";
 let picked = "";
 
-// 내일부터 DAYS_AHEAD 일 동안, 일요일은 빼고
-function dayList() {
+// 이번 달과 다음 달 달력 (내일부터 고를 수 있어요)
+let monthIdx = 0;
+function monthStart(i) {
+  const t = kstToday();
+  let y = Number(t.slice(0, 4)), m = Number(t.slice(5, 7)) + i;
+  if (m > 12) { m -= 12; y += 1; }
+  return y + "-" + String(m).padStart(2, "0") + "-01";
+}
+function monthDays(i) {
   const out = [];
-  const today = kstToday();
-  for (let i = 1; i <= DAYS_AHEAD; i++) {
-    const d = addDays(today, i);
-    if (SLOT_HOURS[weekday(d)].length) out.push(d);
-  }
+  const first = monthStart(i);
+  for (let d = first; d.slice(0, 7) === first.slice(0, 7); d = addDays(d, 1)) out.push(d);
   return out;
 }
-
+function openDay(d) {
+  return d > kstToday() && SLOT_HOURS[weekday(d)].length > 0;
+}
 async function loadTaken() {
   if (!ready) return;
   const q = dbApi.query(dbApi.collection(db, "ltslots"), dbApi.where("date", ">", kstToday()));
@@ -63,17 +69,31 @@ function freeCount(d) {
 function drawDays() {
   const box = $("lt-days");
   box.innerHTML = "";
-  dayList().forEach((d) => {
-    const free = freeCount(d);
-    const b = el("button", "lt-day" + (d === pickedDay ? " active" : "") + (weekday(d) === 6 ? " sat" : ""));
+  const tabs = el("div", "lt-months");
+  for (let i = 0; i < MONTHS; i++) {
+    const t = el("button", "lt-month" + (i === monthIdx ? " active" : ""), Number(monthStart(i).slice(5, 7)) + "월");
+    t.type = "button";
+    t.addEventListener("click", () => { monthIdx = i; drawDays(); });
+    tabs.appendChild(t);
+  }
+  box.appendChild(tabs);
+  const cal = el("div", "lt-cal");
+  WD.forEach((w, i) => cal.appendChild(el("span", "lt-cal-wd" + (i === 0 ? " sun" : i === 6 ? " sat" : ""), w)));
+  const days = monthDays(monthIdx);
+  for (let i = 0; i < weekday(days[0]); i++) cal.appendChild(el("span", "lt-cal-blank"));
+  days.forEach((d) => {
+    const wd = weekday(d);
+    const open = openDay(d);
+    const free = open ? freeCount(d) : 0;
+    const b = el("button", "lt-day" + (d === pickedDay ? " active" : "") + (wd === 6 ? " sat" : wd === 0 ? " sun" : ""));
     b.type = "button";
-    b.appendChild(el("span", "lt-day-date", Number(d.slice(5, 7)) + "/" + Number(d.slice(8))));
-    b.appendChild(el("span", "lt-day-wd", WD[weekday(d)]));
-    if (!free) b.appendChild(el("span", "lt-day-free", "마감"));
+    b.appendChild(el("span", "lt-day-date", String(Number(d.slice(8)))));
+    if (open && !free) b.appendChild(el("span", "lt-day-free", "마감"));
     b.disabled = !free;
     b.addEventListener("click", () => { pickedDay = d; drawDays(); drawTimes(); });
-    box.appendChild(b);
+    cal.appendChild(b);
   });
+  box.appendChild(cal);
 }
 
 function drawTimes() {
@@ -104,6 +124,8 @@ async function refreshSlots() {
   if (picked && taken.has(picked)) picked = "";
   drawDays(); drawTimes(); showPicked();
 }
+// 이번 달에 고를 수 있는 날이 없으면(월말) 다음 달부터 보여줘요
+if (!monthDays(0).some(openDay)) monthIdx = 1;
 refreshSlots();
 
 // ---------------- 보내기 ----------------
