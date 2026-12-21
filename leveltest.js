@@ -1,7 +1,7 @@
 // 레벨테스트 신청서: 날짜·시간을 골라 Firebase(leveltests)에 저장해요. 관리자 페이지에서만 볼 수 있어요. (고칠 필요 없어요)
 // 고른 시간은 ltslots 에 "찼어요" 표시만 남겨서(이름·연락처 없이) 다른 분이 같은 시간을 고르지 못하게 해요.
 import { ready, db, dbApi } from "./fb.js";
-import { SLOT_HOURS, DAYS_AHEAD, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=44";
+import { SLOT_HOURS, DAYS_AHEAD, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=45";
 
 const $ = (id) => document.getElementById(id);
 const form = $("lt-form");
@@ -69,7 +69,7 @@ function drawDays() {
     b.type = "button";
     b.appendChild(el("span", "lt-day-date", Number(d.slice(5, 7)) + "/" + Number(d.slice(8))));
     b.appendChild(el("span", "lt-day-wd", WD[weekday(d)]));
-    b.appendChild(el("span", "lt-day-free", free ? "남은 " + free : "마감"));
+    if (!free) b.appendChild(el("span", "lt-day-free", "마감"));
     b.disabled = !free;
     b.addEventListener("click", () => { pickedDay = d; drawDays(); drawTimes(); });
     box.appendChild(b);
@@ -112,7 +112,7 @@ form.addEventListener("submit", async (e) => {
   const v = (k) => String(form[k].value || "").trim();
   const digits = v("phone").replace(/[^0-9]/g, "");
   if (!v("name")) { say("학생 이름을 적어 주세요.", "error"); form.name.focus(); return; }
-  if (!v("grade")) { say("학년을 골라 주세요.", "error"); form.grade.focus(); return; }
+  if (!v("grade")) { say("현재 학년을 골라 주세요.", "error"); form.grade.focus(); return; }
   if (!/^0\d{8,10}$/.test(digits)) { say("학부모 연락처를 확인해 주세요. (예: 010-1234-5678)", "error"); form.phone.focus(); return; }
   if (!picked) { say("레벨테스트 날짜와 시간을 골라 주세요.", "error"); $("lt-days").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   if (!form.agree.checked) { say("개인정보 수집·이용에 동의해 주셔야 신청할 수 있어요.", "error"); form.agree.focus(); return; }
