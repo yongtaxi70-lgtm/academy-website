@@ -107,7 +107,9 @@ export function popupCard(p, design, imageSrc) {
   inner.appendChild(el("p", "pop-kicker", "NOTICE"));
   inner.appendChild(el("h3", "pop-title", p.title || ""));
   if (p.body) inner.appendChild(richText("pop-text", p.body));
-  const href = safeLink(p.linkUrl);
+  let href = safeLink(p.linkUrl);
+  // "레벨테스트" 버튼이 전화번호로 되어 있으면 레벨테스트 신청서로 보내요 (신청서에도 전화 안내가 있어요)
+  if (/레벨\s*테스트/.test(p.linkText || "") && (!href || /^tel:/i.test(href))) href = "leveltest.html";
   if (href) {
     const a = el("a", "pop-link", p.linkText || "자세히 보기");
     a.href = href;

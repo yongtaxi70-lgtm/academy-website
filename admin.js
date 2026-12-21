@@ -1,6 +1,7 @@
 // 관리자 페이지: 레벨테스트 신청, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
-import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=43";
+import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=44";
+import { slotLabel } from "./leveltest-slots.js?v=44";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("admin-msg");
@@ -648,6 +649,7 @@ function drawLevelTests() {
     const row = (k, node) => { rows.appendChild(el("dt", "", k)); const dd = el("dd"); dd.appendChild(node); rows.appendChild(dd); };
     const tel = el("a", "lt-phone", t.phone || "");
     tel.href = "tel:" + String(t.phone || "").replace(/[^0-9]/g, "");
+    if (t.slot) row("테스트 일시", el("strong", "lt-slot", slotLabel(t.slot)));
     row("연락처", tel);
     if (t.wantTime) row("희망 시간", document.createTextNode(t.wantTime));
     if (t.memo) row("남긴 말씀", el("span", "lt-memo", t.memo));
@@ -664,9 +666,14 @@ function drawLevelTests() {
       } catch (err) { say(errorText(err), "error"); }
     }));
     act.appendChild(btn("삭제", "danger", async () => {
-      if (!confirm("'" + (t.name || "") + "' 학생의 레벨테스트 신청을 지울까요? 지우면 되돌릴 수 없어요.")) return;
-      try { await dbApi.deleteDoc(dbApi.doc(db, "leveltests", t.id)); await loadLevelTests(); }
-      catch (err) { say(errorText(err), "error"); }
+      if (!confirm("'" + (t.name || "") + "' 학생의 레벨테스트 신청을 지울까요? 지우면 되돌릴 수 없어요." + (t.slot ? "\n(" + slotLabel(t.slot) + " 시간은 다시 신청할 수 있게 열려요.)" : ""))) return;
+      try {
+        const batch = dbApi.writeBatch(db);
+        batch.delete(dbApi.doc(db, "leveltests", t.id));
+        if (t.slot) batch.delete(dbApi.doc(db, "ltslots", t.slot));
+        await batch.commit();
+        await loadLevelTests();
+      } catch (err) { say(errorText(err), "error"); }
     }));
     li.appendChild(act);
     ul.appendChild(li);
