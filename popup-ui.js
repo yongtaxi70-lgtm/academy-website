@@ -44,7 +44,7 @@ export function safeLink(url) {
 export function pickDesigns(popups, lastKey) {
   const keys = DESIGNS.map((d) => d.key);
   const fixed = new Set(popups.map((p) => p.design).filter((k) => keys.includes(k)));
-  let pool = shuffle(keys.filter((k) => !fixed.has(k)));
+  let pool = mixTones(shuffle(keys.filter((k) => !fixed.has(k))));
   if (pool.length > 1 && pool[0] === lastKey) pool.push(pool.shift());
   let i = 0;
   return popups.map((p) => {
@@ -52,6 +52,19 @@ export function pickDesigns(popups, lastKey) {
     if (!pool.length) pool = shuffle(keys.slice());
     return pool[i++ % pool.length];
   });
+}
+// 어두운 배경끼리 나란히 붙지 않게 밝은 것과 번갈아 놓아요
+const DARK = ["forest", "golddots", "chalk", "night"];
+function mixTones(list) {
+  const dark = list.filter((k) => DARK.includes(k));
+  const light = list.filter((k) => !DARK.includes(k));
+  const out = [];
+  const lightFirst = Math.random() < 0.6;
+  while (dark.length || light.length) {
+    const want = out.length % 2 === 0 ? lightFirst : !lightFirst;
+    out.push((want ? light : dark).shift() || (want ? dark : light).shift());
+  }
+  return out;
 }
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {

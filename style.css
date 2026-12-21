@@ -433,32 +433,32 @@ a.result-card:hover { transform: translateY(-3px); }
 /* ---------- 첫 화면 팝업 ---------- */
 .pop-layer { position: fixed; inset: 0; z-index: 200; background: rgba(12, 26, 22, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px 0; animation: pop-fade 0.3s ease; }
 @keyframes pop-fade { from { opacity: 0; } }
-.pop-stage { width: min(1140px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pop-stage { width: min(1720px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .pop-close-all { align-self: flex-end; margin-right: 5%; background: none; border: 0; color: #fff; font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; opacity: 0.9; }
-.pop-track { width: 100%; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 20px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.pop-track { width: 100%; display: flex; gap: 44px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 32px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .pop-track::-webkit-scrollbar { display: none; }
 .pop-track.is-center { justify-content: center; }
-.pop-slot { flex: 0 0 min(340px, 86vw); scroll-snap-align: center; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); animation: pop-up 0.4s ease both; }
+.pop-slot { flex: 0 0 min(510px, 86vw); scroll-snap-align: center; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); animation: pop-up 0.4s ease both; }
 @keyframes pop-up { from { transform: translateY(18px); opacity: 0; } }
 .pop-foot { display: flex; background: #111a17; }
-.pop-foot button { flex: 1; background: none; border: 0; color: #e9e4d6; font: inherit; font-size: 0.88rem; padding: 12px 8px; cursor: pointer; }
+.pop-foot button { flex: 1; background: none; border: 0; color: #e9e4d6; font: inherit; font-size: 0.95rem; padding: 15px 8px; cursor: pointer; }
 .pop-foot button + button { border-left: 1px solid rgba(255, 255, 255, 0.15); font-weight: 700; }
 .pop-foot button:hover { background: rgba(255, 255, 255, 0.08); }
 .pop-nav { display: flex; align-items: center; gap: 14px; color: #fff; font-weight: 700; }
 .pop-arrow { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .pop-arrow:disabled { opacity: 0.3; cursor: default; }
-@media (max-width: 960px) { .pop-track { padding: 4px 7vw 6px; } .pop-close-all { margin-right: 7vw; } }
+
 
 .pop-card { --pop-bg: var(--cream); --pop-ink: var(--ink); --pop-title: var(--green-deep); --pop-hl: #b5862a; --pop-btn: var(--green); --pop-btn-ink: var(--cream);
-  position: relative; background: var(--pop-bg); color: var(--pop-ink); min-height: 420px; max-height: min(66vh, 600px); overflow-y: auto; isolation: isolate; }
+  position: relative; background: var(--pop-bg); color: var(--pop-ink); min-height: 540px; max-height: min(76vh, 860px); overflow-y: auto; scrollbar-width: thin; isolation: isolate; }
 .pop-deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-repeat: no-repeat; }
-.pop-inner { padding: 40px 32px 34px; display: flex; flex-direction: column; align-items: flex-start; min-height: 420px; }
+.pop-inner { padding: 52px 46px 46px; display: flex; flex-direction: column; align-items: flex-start; min-height: 540px; }
 .pop-img { width: 100%; border-radius: 10px; margin-bottom: 18px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15); }
-.pop-kicker { margin: 0 0 6px; font-family: "Oswald", "Pretendard", sans-serif; font-weight: 700; letter-spacing: 0.22em; font-size: 0.78rem; color: var(--pop-hl); }
-.pop-title { margin: 0 0 16px; font-size: 1.55rem; line-height: 1.35; font-weight: 800; color: var(--pop-title); word-break: keep-all; }
-.pop-text { white-space: pre-line; font-size: 1rem; line-height: 1.75; }
+.pop-kicker { margin: 0 0 6px; font-family: "Oswald", "Pretendard", sans-serif; font-weight: 700; letter-spacing: 0.22em; font-size: 0.9rem; color: var(--pop-hl); }
+.pop-title { margin: 0 0 20px; font-size: 2rem; line-height: 1.35; font-weight: 800; color: var(--pop-title); word-break: keep-all; }
+.pop-text { white-space: pre-line; font-size: 1.12rem; line-height: 1.8; }
 .pop-hl { color: var(--pop-hl); font-weight: 800; }
-.pop-link { margin-top: auto; padding: 11px 24px; border-radius: 999px; background: var(--pop-btn); color: var(--pop-btn-ink); text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+.pop-link { margin-top: auto; padding: 11px 24px; border-radius: 999px; background: var(--pop-btn); color: var(--pop-btn-ink); text-decoration: none; font-weight: 700; font-size: 1.05rem; }
 .pop-text + .pop-link, .pop-title + .pop-link { margin-top: 24px; }
 
 /* 1. 딥그린 + 금색 테두리 */
@@ -505,7 +505,7 @@ a.result-card:hover { transform: translateY(-3px); }
 
 /* 관리자: 팝업 미리보기 */
 .pop-preview { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; border-radius: var(--radius); background: rgba(12, 26, 22, 0.55); }
-.pop-preview .pop-slot { animation: none; flex: none; width: min(340px, 100%); }
+.pop-preview .pop-slot { animation: none; flex: none; width: min(510px, 100%); }
 .pop-preview .muted { color: #fff; opacity: 0.85; font-size: 0.88rem; }
 .pop-preview-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center; align-items: center; }
 .design-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -517,4 +517,9 @@ a.result-card:hover { transform: translateY(-3px); }
   #admin-popups .admin-info { width: 100%; }
   #admin-popups .admin-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
   #admin-popups .btn-sm { padding: 6px 11px; }
+}
+@media (max-width: 960px) {
+  .pop-track { padding: 4px 7vw 6px; gap: 20px; } .pop-close-all { margin-right: 7vw; }
+  .pop-card, .pop-inner { min-height: 420px; } .pop-card { max-height: 66vh; }
+  .pop-inner { padding: 40px 30px 34px; } .pop-title { font-size: 1.55rem; } .pop-text { font-size: 1rem; }
 }
