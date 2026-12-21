@@ -610,3 +610,5 @@ a.result-card:hover { transform: translateY(-3px); }
 .lt-cal .lt-day-free.off { color: #9a9a9a !important; }
 .lt-closed-help { margin: -6px 0 14px; font-size: 0.9rem; }
 #lt-closed-form { margin-bottom: 8px; }
+.lt-cal .lt-day-free.off { max-width: 100%; white-space: normal; word-break: keep-all; line-height: 1.15; text-align: center; padding: 0 1px; }
+@media (max-width: 700px) { .lt-cal .lt-day-free.off { font-size: 0.6rem; letter-spacing: -0.04em; } }
