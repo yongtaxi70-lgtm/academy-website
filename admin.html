@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=48">
+  <link rel="stylesheet" href="style.css?v=49">
 </head>
 <body data-page="admin">
   <header id="site-header"></header>
@@ -50,7 +50,7 @@
             <p class="muted stats-note">홈페이지의 <a href="leveltest.html" target="_blank" rel="noopener">레벨테스트 신청서</a>로 들어온 신청이에요. 연락을 마치면 <b>처리완료</b>를 눌러 주세요. 개인정보라서 상담이 끝나고 1년이 지난 신청은 지워 주세요.</p>
 
             <h3>레벨테스트 쉬는 날</h3>
-            <p class="muted lt-closed-help">방학, 명절, 행사처럼 학원이 쉬는 날을 넣으면 신청서 달력에서 그 날짜는 "휴무"로 보이고 고를 수 없어요.</p>
+            <p class="muted lt-closed-help">방학, 명절, 행사처럼 학원이 쉬는 날을 넣으면 신청서 달력에서 그 날짜에 사유(없으면 "휴무")가 보이고 고를 수 없어요.</p>
             <form id="lt-closed-form" class="video-form">
               <label>시작일
                 <input name="from" type="date" required>
@@ -58,8 +58,8 @@
               <label>마지막 날 (하루만 쉬면 비워 두세요)
                 <input name="to" type="date">
               </label>
-              <label class="full">사유 (선택 · 관리자만 보여요)
-                <input name="reason" placeholder="예: 설 연휴, 여름방학" maxlength="30">
+              <label class="full">사유 (선택 · 신청서 달력에 그대로 보여요 · 짧게 적어 주세요)
+                <input name="reason" placeholder="예: 설 연휴, 여름방학 (비워 두면 '휴무')" maxlength="10">
               </label>
               <button class="btn btn-primary" type="submit">쉬는 날 추가</button>
             </form>
@@ -203,6 +203,6 @@
   <script src="info.js?v=44"></script>
   <script src="firebase-config.js?v=44"></script>
   <script src="script.js?v=44"></script>
-  <script type="module" src="admin.js?v=48"></script>
+  <script type="module" src="admin.js?v=49"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // 관리자 페이지: 레벨테스트 신청, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
 import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=44";
-import { slotLabel, addDays, weekday } from "./leveltest-slots.js?v=48";
+import { slotLabel, addDays, weekday } from "./leveltest-slots.js?v=49";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("admin-msg");
