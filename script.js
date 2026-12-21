@@ -199,7 +199,10 @@
     const box = el("div", "contact");
     const left = el("div");
     if (extra) left.appendChild(el("p", "contact-lead", extra));
-    if (A.phone) left.appendChild(link("tel:" + A.phone.replace(/[^0-9+]/g, ""), "☎ " + A.phone, "btn btn-primary btn-lg"));
+    const btns = el("div", "contact-btns");
+    if (A.phone) btns.appendChild(link("tel:" + A.phone.replace(/[^0-9+]/g, ""), "☎ " + A.phone, "btn btn-primary btn-lg"));
+    btns.appendChild(link("leveltest.html", "레벨테스트 신청 →", "btn btn-ghost btn-lg"));
+    left.appendChild(btns);
     box.appendChild(left);
     const ul = el("ul", "contact-list");
     [["주소", A.address], ["운영 시간", A.hours]].forEach(function (r) {

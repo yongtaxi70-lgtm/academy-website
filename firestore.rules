@@ -47,6 +47,21 @@ service cloud.firestore {
       }
     }
 
+    // 레벨테스트 신청서: 누구나 새 신청을 "보내기"만 할 수 있고, 보기·처리완료·삭제는 관리자만 해요.
+    match /leveltests/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['name', 'grade', 'school', 'phone', 'wantTime', 'memo', 'agree', 'status', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+        && request.resource.data.grade is string && request.resource.data.grade.size() > 0 && request.resource.data.grade.size() <= 10
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^0[0-9-]{8,13}$')
+        && request.resource.data.get('school', '') is string && request.resource.data.get('school', '').size() <= 40
+        && request.resource.data.get('wantTime', '') is string && request.resource.data.get('wantTime', '').size() <= 100
+        && request.resource.data.get('memo', '') is string && request.resource.data.get('memo', '').size() <= 1000
+        && request.resource.data.agree == true
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+    }
+
     // 방문자 수: 누구나 하루 숫자를 1씩만 올릴 수 있고, 보는 것은 관리자만 할 수 있어요.
     match /stats/{day} {
       allow read, delete: if isAdmin();

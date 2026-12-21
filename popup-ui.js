@@ -43,6 +43,8 @@ export function safeLink(url) {
     if (/^[1-9][0-9]{6,7}$/.test(n)) n = "02" + n; // 지역번호가 없으면 서울(02)로
     return n.length >= 7 ? "tel:" + n : "";
   }
+  // 우리 홈페이지 안의 페이지 (예: leveltest.html)
+  if (/^[a-z0-9_-]+\.html([?#][^\s"'<>]*)?$/i.test(u)) return u;
   return /^https?:\/\//i.test(u) ? u : "";
 }
 
@@ -109,7 +111,7 @@ export function popupCard(p, design, imageSrc) {
   if (href) {
     const a = el("a", "pop-link", p.linkText || "자세히 보기");
     a.href = href;
-    if (!/^tel:/i.test(href) && !href.startsWith(location.origin)) { a.target = "_blank"; a.rel = "noopener"; }
+    if (/^https?:/i.test(href) && !href.startsWith(location.origin)) { a.target = "_blank"; a.rel = "noopener"; }
     inner.appendChild(a);
     if (/^tel:/i.test(href)) {
       const num = prettyPhone(href.slice(4));
