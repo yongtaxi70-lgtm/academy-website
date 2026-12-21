@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=39">
+  <link rel="stylesheet" href="style.css?v=40">
 </head>
 <body data-page="admin">
   <header id="site-header"></header>
@@ -16,7 +16,7 @@
       <div class="wrap">
         <p class="kicker">ADMIN</p>
         <h1>관리자 페이지</h1>
-        <p class="sub-hero-text">방문자 수, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크)을 여기서 관리해요.</p>
+        <p class="sub-hero-text">방문자 수, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크)을 여기서 관리해요.</p>
       </div>
     </section>
 
@@ -39,6 +39,49 @@
         </form>
 
         <div id="admin-panel" hidden>
+          <div id="panel-popups" class="admin-card">
+            <h3 id="pop-form-title">첫 화면 팝업 올리기</h3>
+            <form id="pop-form" class="video-form">
+              <p id="pop-edit-note" class="edit-note" hidden></p>
+              <label class="full">제목
+                <input name="title" placeholder="예: 겨울방학 특강 모집" maxlength="60" required>
+              </label>
+              <label class="full">내용 (선택 · 줄바꿈 그대로 보여요 · [[ ]]로 감싸면 강조색)
+                <textarea name="body" placeholder="예: 12월 29일(월) 개강&#10;[[선착순 10명]] 마감&#10;상담 02-784-0579" maxlength="1500"></textarea>
+              </label>
+              <label>버튼 글자 (선택)
+                <input name="linkText" placeholder="예: 상담 신청하기" maxlength="20">
+              </label>
+              <label>버튼 링크 (선택 · https:// 또는 tel:)
+                <input name="linkUrl" placeholder="예: tel:027840579" maxlength="500">
+              </label>
+              <label>보여줄 시작일 (선택)
+                <input name="start" type="date">
+              </label>
+              <label>보여줄 마지막 날 (선택 · 지나면 자동으로 안 보여요)
+                <input name="end" type="date">
+              </label>
+              <label>배경 디자인
+                <select name="design" id="pop-design"></select>
+              </label>
+              <label>사진 (선택 · 1장 · 포스터 이미지도 돼요)
+                <input name="file" type="file" accept="image/*">
+              </label>
+              <label id="pop-remove-wrap" class="check-line" hidden><input type="checkbox" name="removeImage"> 올려 둔 사진 지우기</label>
+              <label class="check-line"><input type="checkbox" name="active" checked> 홈페이지에 보이기</label>
+              <div class="full">
+                <p class="muted" style="margin:0 0 8px">미리보기</p>
+                <div id="pop-preview" class="pop-preview"></div>
+              </div>
+              <div class="form-actions full">
+                <button class="btn btn-primary" type="submit">팝업 올리기</button>
+                <button id="pop-cancel" class="btn btn-ghost" type="button" hidden>수정 취소</button>
+              </div>
+            </form>
+            <h3>올린 팝업 <small class="muted">(위에 있는 것부터 보여요)</small></h3>
+            <div id="admin-popups"></div>
+          </div>
+
           <div id="panel-news" class="admin-card">
             <h3 id="news-form-title">학원소식 올리기</h3>
             <form id="news-form" class="video-form">
@@ -129,9 +172,9 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="info.js?v=39"></script>
-  <script src="firebase-config.js?v=39"></script>
-  <script src="script.js?v=39"></script>
+  <script src="info.js?v=40"></script>
+  <script src="firebase-config.js?v=40"></script>
+  <script src="script.js?v=40"></script>
   <script type="module" src="admin.js"></script>
 </body>
 </html>

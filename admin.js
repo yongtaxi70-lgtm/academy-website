@@ -1,5 +1,6 @@
-// 관리자 페이지: 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
+// 관리자 페이지: 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
+import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("admin-msg");
@@ -67,6 +68,7 @@ if (!ready) {
       await loadVideos();
       await loadResults();
       await loadNews();
+      await loadPopups();
       say("");
       panel.hidden = false;
       localStorage.setItem("et-no-count", "1"); // 관리자 기기는 방문자 수에서 빼요
@@ -390,6 +392,205 @@ newsForm.addEventListener("submit", async (e) => {
     resetNewsForm();
     say(wasEdit ? "소식을 고쳤어요." : "소식을 올렸어요. " + divisions.map((k) => DIV_NAMES[k]).join("·") + " 페이지에서 확인해 보세요.", "ok");
     await loadNews();
+  } catch (err) { say(err.code ? errorText(err) : String(err.message || err), "error"); }
+  submit.disabled = false;
+});
+
+// ---------------- 첫 화면 팝업 ----------------
+const popForm = $("pop-form");
+let popEditing = null;
+let popList = [];
+let previewDesign = "";
+
+const designSel = $("pop-design");
+designSel.appendChild(new Option("매번 다르게 (추천)", "random"));
+DESIGNS.forEach((d) => designSel.appendChild(new Option(d.name, d.key)));
+
+function drawPreview(newDesign) {
+  const box = $("pop-preview");
+  const chosen = designSel.value;
+  if (chosen !== "random") previewDesign = chosen;
+  else if (newDesign || !previewDesign) previewDesign = pickDesigns([{}], previewDesign)[0];
+  box.innerHTML = "";
+  const slot = el("div", "pop-slot");
+  slot.appendChild(popupCard({
+    title: popForm.title.value.trim() || "제목이 여기에 보여요",
+    body: popForm.body.value,
+    linkText: popForm.linkText.value.trim(),
+    linkUrl: popForm.linkUrl.value.trim()
+  }, previewDesign, popPreviewImage));
+  const foot = el("div", "pop-foot");
+  foot.append(el("button", "", "오늘 하루 보지 않기"), el("button", "", "닫기"));
+  slot.appendChild(foot);
+  box.appendChild(slot);
+  const actions = el("div", "pop-preview-actions");
+  if (chosen === "random") actions.appendChild(btn("다른 배경 보기 ↻", "", () => drawPreview(true)));
+  const name = (DESIGNS.find((d) => d.key === previewDesign) || {}).name;
+  actions.appendChild(el("span", "muted", chosen === "random" ? "지금 배경: " + name + " · 홈페이지에서는 열 때마다 바뀌어요" : "이 배경으로 고정돼요"));
+  box.appendChild(actions);
+}
+let popPreviewImage = "";
+popForm.addEventListener("input", (e) => { if (e.target.name !== "file") drawPreview(false); });
+popForm.file.addEventListener("change", () => {
+  const f = popForm.file.files && popForm.file.files[0];
+  if (popPreviewImage && popPreviewImage.startsWith("blob:")) URL.revokeObjectURL(popPreviewImage);
+  popPreviewImage = f ? URL.createObjectURL(f) : (popEditing && popEditing.imageSrc) || "";
+  drawPreview(false);
+});
+popForm.removeImage.addEventListener("change", () => {
+  if (!(popForm.file.files && popForm.file.files[0])) popPreviewImage = popForm.removeImage.checked ? "" : (popEditing && popEditing.imageSrc) || "";
+  drawPreview(false);
+});
+
+function resetPopForm() {
+  popEditing = null;
+  popForm.reset();
+  popPreviewImage = "";
+  $("pop-form-title").textContent = "첫 화면 팝업 올리기";
+  $("pop-edit-note").hidden = true;
+  $("pop-remove-wrap").hidden = true;
+  $("pop-cancel").hidden = true;
+  popForm.querySelector("button[type=submit]").textContent = "팝업 올리기";
+  drawPreview(true);
+}
+resetPopForm();
+$("pop-cancel").addEventListener("click", () => { resetPopForm(); say(""); });
+
+async function popImage(id) {
+  const x = await dbApi.getDoc(dbApi.doc(db, "popups", id, "images", "0"));
+  if (!x.exists() || !x.data().data) return "";
+  return URL.createObjectURL(new Blob([x.data().data.toUint8Array()], { type: x.data().type || "image/jpeg" }));
+}
+
+async function startPopEdit(p) {
+  popEditing = p;
+  popForm.reset();
+  ["title", "body", "linkText", "linkUrl", "start", "end"].forEach((k) => { popForm[k].value = p[k] || ""; });
+  designSel.value = DESIGNS.some((d) => d.key === p.design) ? p.design : "random";
+  popForm.active.checked = p.active !== false;
+  $("pop-form-title").textContent = "팝업 고치기";
+  const note = $("pop-edit-note");
+  note.textContent = "'" + p.title + "' 팝업을 고치는 중이에요. 다 고친 뒤 '수정 저장'을 눌러 주세요." + (p.hasImage ? " 새 사진을 고르면 사진이 바뀌어요." : "");
+  note.hidden = false;
+  $("pop-remove-wrap").hidden = !p.hasImage;
+  $("pop-cancel").hidden = false;
+  popForm.querySelector("button[type=submit]").textContent = "수정 저장";
+  popPreviewImage = "";
+  if (p.hasImage) { p.imageSrc = p.imageSrc || await popImage(p.id).catch(() => ""); popPreviewImage = p.imageSrc; }
+  drawPreview(true);
+  $("panel-popups").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function deletePopImage(id) {
+  const imgs = await dbApi.getDocs(dbApi.collection(db, "popups", id, "images"));
+  for (const x of imgs.docs) await dbApi.deleteDoc(x.ref);
+}
+
+function popState(p) {
+  const t = kstDay(0);
+  if (p.active === false) return ["off", "꺼짐"];
+  if (p.start && p.start > t) return ["wait", p.start.slice(5).replace("-", "/") + "부터"];
+  if (p.end && p.end < t) return ["off", "기간 끝남"];
+  return ["", "보이는 중"];
+}
+
+async function loadPopups() {
+  const snap = await dbApi.getDocs(dbApi.collection(db, "popups"));
+  popList = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const box = $("admin-popups");
+  box.innerHTML = "";
+  if (!popList.length) { box.appendChild(el("p", "muted", "아직 올린 팝업이 없어요.")); return; }
+  const ul = el("ul", "admin-list");
+  popList.forEach((p, i) => {
+    const li = el("li");
+    const info = el("div", "admin-info");
+    const top = el("strong");
+    const st = popState(p);
+    top.appendChild(el("span", "pop-state " + st[0], st[1]));
+    top.appendChild(document.createTextNode(p.title));
+    info.appendChild(top);
+    const design = (DESIGNS.find((d) => d.key === p.design) || { name: "배경 매번 다르게" }).name;
+    const period = p.start || p.end ? String(p.start || "").replace(/-/g, ".") + " ~ " + String(p.end || "").replace(/-/g, ".") : "기간 제한 없음";
+    info.appendChild(el("span", "muted", period + " · " + design + (p.hasImage ? " · 사진 있음" : "")));
+    li.appendChild(info);
+    const act = el("div", "admin-actions");
+    const move = async (dir) => {
+      const other = popList[i + dir];
+      if (!other) return;
+      try {
+        const a = p.order || 0, b = other.order || 0;
+        await dbApi.updateDoc(dbApi.doc(db, "popups", p.id), { order: a === b ? b + dir : b });
+        await dbApi.updateDoc(dbApi.doc(db, "popups", other.id), { order: a });
+        await loadPopups();
+      } catch (err) { say(errorText(err), "error"); }
+    };
+    if (i > 0) act.appendChild(btn("▲", "", () => move(-1)));
+    if (i < popList.length - 1) act.appendChild(btn("▼", "", () => move(1)));
+    act.appendChild(btn(p.active === false ? "켜기" : "끄기", "", async () => {
+      try { await dbApi.updateDoc(dbApi.doc(db, "popups", p.id), { active: p.active === false }); await loadPopups(); }
+      catch (err) { say(errorText(err), "error"); }
+    }));
+    act.appendChild(btn("수정", "", () => startPopEdit(p)));
+    act.appendChild(btn("삭제", "danger", async () => {
+      if (!confirm("'" + p.title + "' 팝업을 지울까요?")) return;
+      try {
+        await deletePopImage(p.id);
+        await dbApi.deleteDoc(dbApi.doc(db, "popups", p.id));
+        if (popEditing && popEditing.id === p.id) resetPopForm();
+        say("팝업을 지웠어요.", "ok");
+        await loadPopups();
+      } catch (err) { say(errorText(err), "error"); }
+    }));
+    li.appendChild(act);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+popForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const linkUrl = popForm.linkUrl.value.trim();
+  if (linkUrl && !safeLink(linkUrl)) { say("버튼 링크는 https:// 또는 tel: 로 시작해야 해요.", "error"); return; }
+  if (popForm.start.value && popForm.end.value && popForm.start.value > popForm.end.value) { say("마지막 날이 시작일보다 빨라요.", "error"); return; }
+  const file = popForm.file.files && popForm.file.files[0];
+  const removeImage = popForm.removeImage.checked && !file;
+  const submit = popForm.querySelector("button[type=submit]");
+  submit.disabled = true;
+  try {
+    say(file ? "사진 줄이는 중..." : "저장하는 중...");
+    const s = file ? await shrink(file) : null;
+    const data = {
+      title: popForm.title.value.trim(),
+      body: popForm.body.value.trim(),
+      linkText: popForm.linkText.value.trim(),
+      linkUrl,
+      start: popForm.start.value,
+      end: popForm.end.value,
+      design: designSel.value,
+      active: popForm.active.checked,
+      hasImage: s ? true : (popEditing && !removeImage ? !!popEditing.hasImage : false),
+      updatedAt: dbApi.serverTimestamp()
+    };
+    let id;
+    if (popEditing) {
+      id = popEditing.id;
+      await dbApi.updateDoc(dbApi.doc(db, "popups", id), data);
+      if (removeImage) await deletePopImage(id);
+    } else {
+      data.order = popList.length ? Math.min(...popList.map((p) => p.order || 0)) - 1 : 0; // 새 팝업은 맨 앞에
+      data.createdAt = dbApi.serverTimestamp();
+      id = (await dbApi.addDoc(dbApi.collection(db, "popups"), data)).id;
+    }
+    if (s) {
+      say("사진 올리는 중...");
+      await dbApi.setDoc(dbApi.doc(db, "popups", id, "images", "0"), {
+        w: s.w, h: s.h, type: "image/jpeg", data: dbApi.Bytes.fromUint8Array(s.bytes)
+      });
+    }
+    const wasEdit = !!popEditing;
+    resetPopForm();
+    say(wasEdit ? "팝업을 고쳤어요." : "팝업을 올렸어요. 첫 화면에서 확인해 보세요.", "ok");
+    await loadPopups();
   } catch (err) { say(err.code ? errorText(err) : String(err.message || err), "error"); }
   submit.disabled = false;
 });
