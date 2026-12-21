@@ -1,6 +1,6 @@
 // 첫 화면 팝업 띄우기 (고칠 필요 없어요). 팝업 내용은 관리자 페이지에서 올려요.
 import { ready, db, dbApi } from "./fb.js";
-import { popupCard, pickDesigns } from "./popup-ui.js?v=42";
+import { popupCard, pickDesigns } from "./popup-ui.js?v=44";
 
 function kstDay() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());

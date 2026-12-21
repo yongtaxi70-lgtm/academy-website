@@ -1,6 +1,7 @@
-// 관리자 페이지: 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
+// 관리자 페이지: 레벨테스트 신청, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
-import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=42";
+import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=44";
+import { slotLabel } from "./leveltest-slots.js?v=44";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("admin-msg");
@@ -71,6 +72,7 @@ if (!ready) {
       await loadPopups();
       say("");
       panel.hidden = false;
+      loadLevelTests().catch((err) => { console.warn(err); $("admin-leveltests").innerHTML = '<p class="muted">레벨테스트 신청을 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</p>'; });
       localStorage.setItem("et-no-count", "1"); // 관리자 기기는 방문자 수에서 빼요
       loadStats().catch((err) => { console.warn(err); $("stats-rows").innerHTML = '<tr><td colspan="3">방문자 수를 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</td></tr>'; });
     } catch (err) {
@@ -551,7 +553,7 @@ popForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const rawLink = popForm.linkUrl.value.trim();
   const linkUrl = safeLink(rawLink);
-  if (rawLink && !linkUrl) { say("버튼 링크는 https:// 로 시작하는 주소나 전화번호(예: 02-784-0579)로 적어 주세요.", "error"); return; }
+  if (rawLink && !linkUrl) { say("버튼 링크는 https:// 로 시작하는 주소, 전화번호(예: 02-784-0579), 또는 leveltest.html 처럼 적어 주세요.", "error"); return; }
   if (popForm.start.value && popForm.end.value && popForm.start.value > popForm.end.value) { say("마지막 날이 시작일보다 빨라요.", "error"); return; }
   const file = popForm.file.files && popForm.file.files[0];
   const removeImage = popForm.removeImage.checked && !file;
@@ -594,4 +596,100 @@ popForm.addEventListener("submit", async (e) => {
     await loadPopups();
   } catch (err) { say(err.code ? errorText(err) : String(err.message || err), "error"); }
   submit.disabled = false;
+});
+
+// ---------------- 레벨테스트 신청 ----------------
+let ltList = [];
+let ltFilter = "new";
+
+async function loadLevelTests() {
+  const q = dbApi.query(dbApi.collection(db, "leveltests"), dbApi.orderBy("createdAt", "desc"));
+  const snap = await dbApi.getDocs(q);
+  ltList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  drawLevelTests();
+}
+
+function ltWhen(ts) {
+  if (!ts || !ts.toDate) return "";
+  const d = ts.toDate();
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+function drawLevelTests() {
+  const fresh = ltList.filter((t) => t.status !== "done").length;
+  $("lt-badge").textContent = fresh ? String(fresh) : "";
+  $("lt-tabs").querySelectorAll("button").forEach((b) => {
+    const f = b.dataset.filter;
+    const n = ltList.filter((t) => !f || (f === "done") === (t.status === "done")).length;
+    b.textContent = (f === "new" ? "새 신청" : f === "done" ? "처리완료" : "전체") + " " + n;
+    b.classList.toggle("active", f === ltFilter);
+  });
+  const box = $("admin-leveltests");
+  box.innerHTML = "";
+  const items = ltList.filter((t) => !ltFilter || (ltFilter === "done") === (t.status === "done"));
+  if (!items.length) {
+    box.appendChild(el("p", "muted lt-empty", ltFilter === "new" ? "새로 들어온 신청이 없어요." : "아직 신청이 없어요."));
+    return;
+  }
+  const ul = el("ul", "lt-list");
+  items.forEach((t) => {
+    const done = t.status === "done";
+    const li = el("li", "lt-item" + (done ? " is-done" : ""));
+    const head = el("div", "lt-head");
+    const who = el("strong", "lt-name", t.name || "(이름 없음)");
+    head.appendChild(who);
+    head.appendChild(el("span", "tag", t.grade || ""));
+    if (t.school) head.appendChild(el("span", "lt-school", t.school));
+    if (done) head.appendChild(el("span", "pop-state off", "처리완료"));
+    head.appendChild(el("span", "lt-when", ltWhen(t.createdAt)));
+    li.appendChild(head);
+
+    const rows = el("dl", "lt-rows");
+    const row = (k, node) => { rows.appendChild(el("dt", "", k)); const dd = el("dd"); dd.appendChild(node); rows.appendChild(dd); };
+    const tel = el("a", "lt-phone", t.phone || "");
+    tel.href = "tel:" + String(t.phone || "").replace(/[^0-9]/g, "");
+    if (t.slot) row("테스트 일시", el("strong", "lt-slot", slotLabel(t.slot)));
+    row("연락처", tel);
+    if (t.wantTime) row("희망 시간", document.createTextNode(t.wantTime));
+    if (t.memo) row("남긴 말씀", el("span", "lt-memo", t.memo));
+    if (done && t.doneAt) row("처리한 날", document.createTextNode(ltWhen(t.doneAt)));
+    li.appendChild(rows);
+
+    const act = el("div", "admin-actions lt-actions");
+    act.appendChild(btn(done ? "새 신청으로 되돌리기" : "처리완료", done ? "" : "ok", async () => {
+      try {
+        await dbApi.updateDoc(dbApi.doc(db, "leveltests", t.id), done
+          ? { status: "new", doneAt: dbApi.deleteField() }
+          : { status: "done", doneAt: dbApi.serverTimestamp() });
+        await loadLevelTests();
+      } catch (err) { say(errorText(err), "error"); }
+    }));
+    act.appendChild(btn("삭제", "danger", async () => {
+      if (!confirm("'" + (t.name || "") + "' 학생의 레벨테스트 신청을 지울까요? 지우면 되돌릴 수 없어요." + (t.slot ? "\n(" + slotLabel(t.slot) + " 시간은 다시 신청할 수 있게 열려요.)" : ""))) return;
+      try {
+        const batch = dbApi.writeBatch(db);
+        batch.delete(dbApi.doc(db, "leveltests", t.id));
+        if (t.slot) batch.delete(dbApi.doc(db, "ltslots", t.slot));
+        await batch.commit();
+        await loadLevelTests();
+      } catch (err) { say(errorText(err), "error"); }
+    }));
+    li.appendChild(act);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+$("lt-tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  ltFilter = b.dataset.filter;
+  drawLevelTests();
+});
+
+$("pop-lt-link").addEventListener("click", () => {
+  popForm.linkUrl.value = "leveltest.html";
+  if (!popForm.linkText.value.trim()) popForm.linkText.value = "레벨테스트 신청하기";
+  popForm.linkUrl.dispatchEvent(new Event("input", { bubbles: true }));
 });

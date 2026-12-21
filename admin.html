@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=42">
+  <link rel="stylesheet" href="style.css?v=44">
 </head>
 <body data-page="admin">
   <header id="site-header"></header>
@@ -16,7 +16,7 @@
       <div class="wrap">
         <p class="kicker">ADMIN</p>
         <h1>관리자 페이지</h1>
-        <p class="sub-hero-text">방문자 수, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크)을 여기서 관리해요.</p>
+        <p class="sub-hero-text">레벨테스트 신청, 방문자 수, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크)을 여기서 관리해요.</p>
       </div>
     </section>
 
@@ -39,6 +39,17 @@
         </form>
 
         <div id="admin-panel" hidden>
+          <div id="panel-leveltests" class="admin-card">
+            <h3>레벨테스트 신청 <span id="lt-badge" class="badge"></span></h3>
+            <div id="lt-tabs" class="lt-tabs" role="tablist">
+              <button type="button" class="tab active" data-filter="new">새 신청</button>
+              <button type="button" class="tab" data-filter="done">처리완료</button>
+              <button type="button" class="tab" data-filter="">전체</button>
+            </div>
+            <div id="admin-leveltests"></div>
+            <p class="muted stats-note">홈페이지의 <a href="leveltest.html" target="_blank" rel="noopener">레벨테스트 신청서</a>로 들어온 신청이에요. 연락을 마치면 <b>처리완료</b>를 눌러 주세요. 개인정보라서 상담이 끝나고 1년이 지난 신청은 지워 주세요.</p>
+          </div>
+
           <div id="panel-popups" class="admin-card">
             <h3 id="pop-form-title">첫 화면 팝업 올리기</h3>
             <form id="pop-form" class="video-form">
@@ -52,8 +63,9 @@
               <label>버튼 글자 (선택)
                 <input name="linkText" placeholder="예: 상담 신청하기" maxlength="20">
               </label>
-              <label>버튼 링크 (선택 · 인터넷 주소 또는 전화번호)
+              <label>버튼 링크 (선택 · 인터넷 주소, 전화번호, 또는 leveltest.html)
                 <input name="linkUrl" placeholder="예: 02-784-0579 또는 https://..." maxlength="500">
+                <button type="button" id="pop-lt-link" class="link-btn pop-quick">레벨테스트 신청서로 연결하기</button>
               </label>
               <label>보여줄 시작일 (선택)
                 <input name="start" type="date">
@@ -172,9 +184,9 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="info.js?v=42"></script>
-  <script src="firebase-config.js?v=42"></script>
-  <script src="script.js?v=42"></script>
-  <script type="module" src="admin.js?v=42"></script>
+  <script src="info.js?v=44"></script>
+  <script src="firebase-config.js?v=44"></script>
+  <script src="script.js?v=44"></script>
+  <script type="module" src="admin.js?v=44"></script>
 </body>
 </html>
