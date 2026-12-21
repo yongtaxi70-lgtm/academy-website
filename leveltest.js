@@ -1,7 +1,7 @@
 // 레벨테스트 신청서: 날짜·시간을 골라 Firebase(leveltests)에 저장해요. 관리자 페이지에서만 볼 수 있어요. (고칠 필요 없어요)
 // 고른 시간은 ltslots 에 "찼어요" 표시만 남겨서(이름·연락처 없이) 다른 분이 같은 시간을 고르지 못하게 해요.
 import { ready, db, dbApi } from "./fb.js";
-import { SLOT_HOURS, DAYS_AHEAD, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=45";
+import { SLOT_HOURS, DAYS_AHEAD, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=46";
 
 const $ = (id) => document.getElementById(id);
 const form = $("lt-form");
