@@ -36,8 +36,8 @@ const ACADEMY = {
     capacity: "154명",
     groups: [
       { course: "보습", period: "1개월", extra: "없음", rows: [
-        { subject: "초등", minutes: "1,386", fee: "250,000", total: "250,000" },
-        { subject: "중등", minutes: "1,512", fee: "300,000", total: "300,000" },
+        { subject: "초등", minutes: "1,386", fee: "280,000", total: "280,000" },
+        { subject: "중등", minutes: "1,512", fee: "330,000", total: "330,000" },
         { subject: "고등영어 A", minutes: "1,764", fee: "350,000", total: "350,000" },
         { subject: "고등영어 B", minutes: "1,134", fee: "230,000", total: "230,000" },
         { subject: "고등내신", minutes: "2,142", fee: "380,000", total: "380,000" }
