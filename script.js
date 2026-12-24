@@ -27,7 +27,11 @@
     if (D[k]) MENU.push({ label: D[k].label, href: k + ".html", key: k, sub: DIV_SUB });
   });
   MENU.push({ label: "수업영상", href: "videos.html", key: "videos",
-    sub: [["", "수업영상 보기"], ["", "회원가입 · 로그인"]] });
+    sub: [["", "수업영상 보기"]] });
+  MENU.push({ label: "학원소식", href: "news.html", key: "news",
+    sub: [["", "전체 글"], ["학원소식", "학원 이야기"], ["교육정보", "교육정보"], ["명예의전당", "명예의전당"]] });
+  MENU.push({ label: "Q&A", href: "faq.html", key: "faq",
+    sub: [["faq", "자주 묻는 질문"], ["ask", "질문 남기기"]] });
 
   const current = page === "division" ? divKey : page;
 

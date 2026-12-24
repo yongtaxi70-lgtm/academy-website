@@ -1,0 +1,26 @@
+# 네이버 블로그 새 글을 홈페이지 '학원소식'에 자동으로 가져와요 (약 1시간마다)
+name: blog-posts
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/scripts/blog-posts.mjs", ".github/workflows/blog-posts.yml"]
+permissions:
+  contents: write
+concurrency: blog-posts
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: node .github/scripts/blog-posts.mjs
+      - run: |
+          git add blog-posts.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update blog posts from Naver blog"
+          git pull --rebase
+          git push
