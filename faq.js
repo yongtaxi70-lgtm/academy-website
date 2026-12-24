@@ -49,7 +49,8 @@ function drawFaq() {
   });
   const ul = $("faq-list");
   ul.innerHTML = "";
-  faqs.filter((f) => !cat || f.category === cat).forEach((f) => ul.appendChild(row(f.q, "", (body) => {
+  // '전체'에서도 같은 분류끼리 모아서 보여줘요
+  (cat ? [cat] : cats).flatMap((c) => faqs.filter((f) => f.category === c)).forEach((f) => ul.appendChild(row(f.q, "", (body) => {
     body.appendChild(el("p", "", f.a));
     const url = safeLink(f.linkUrl);
     if (url) {
