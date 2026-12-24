@@ -82,6 +82,32 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Q&A 자주 묻는 질문: 누구나 볼 수 있고, 관리자만 올리고 고치고 지울 수 있어요.
+    match /faqs/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Q&A 방문자 질문: 누구나 "보내기"만 할 수 있고, 이름·연락처가 있어서 보기·답변·삭제는 관리자만 해요.
+    match /questions/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'reply', 'question', 'agree', 'status', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+        && request.resource.data.phone is string
+        && (request.resource.data.phone.matches('^0[0-9-]{8,13}$') || (request.resource.data.phone == '' && request.resource.data.reply == 'open'))
+        && request.resource.data.reply in ['open', 'private']
+        && request.resource.data.question is string && request.resource.data.question.size() > 0 && request.resource.data.question.size() <= 1000
+        && request.resource.data.agree == true
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Q&A 공개 답변: 관리자가 답을 달아 공개한 것만 있어요. 이름은 가려서 저장하고 연락처는 없어요.
+    match /qna/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // 방문자 수: 누구나 하루 숫자를 1씩만 올릴 수 있고, 보는 것은 관리자만 할 수 있어요.
     match /stats/{day} {
       allow read, delete: if isAdmin();
