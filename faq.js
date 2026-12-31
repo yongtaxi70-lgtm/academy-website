@@ -130,7 +130,7 @@ form.addEventListener("submit", async (e) => {
   btn.disabled = true;
   say("보내는 중...");
   try {
-    await dbApi.addDoc(dbApi.collection(db, "questions"), {
+    const ref = await dbApi.addDoc(dbApi.collection(db, "questions"), {
       name: v("name"),
       phone: digits ? prettyPhone(digits) : "",
       reply: v("reply"),
@@ -139,6 +139,8 @@ form.addEventListener("submit", async (e) => {
       status: "new",
       createdAt: dbApi.serverTimestamp()
     });
+    // 학원 휴대폰 알림용 표시예요(질문 내용·연락처 없이 시간만). 실패해도 질문은 이미 접수됐어요.
+    dbApi.setDoc(dbApi.doc(db, "askpings", ref.id), { at: dbApi.serverTimestamp() }).catch((err) => console.warn(err));
     done();
   } catch (err) {
     console.warn(err);

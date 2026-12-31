@@ -620,6 +620,27 @@ function ltWhen(ts) {
   return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
+// 신청 감사·확인 문자 문구
+function thanksText(t) {
+  return "[이티영어학원] 레벨테스트 신청 확인\n\n"
+    + "안녕하세요, " + (t.name || "") + " 학부모님.\n레벨테스트를 신청해 주셔서 감사합니다.\n\n"
+    + (t.slot ? "일시: " + slotLabel(t.slot) + "\n" : "")
+    + "장소: 서울시 동작구 여의대방로 208 (2~4층)\n\n"
+    + "일정 변경이 필요하시면 편하게 연락 주세요.\n문의: 02-784-0579";
+}
+// 휴대폰이면 문자 앱을 문구가 채워진 채로 열고, 컴퓨터면 문구를 복사해요
+async function openThanks(t) {
+  const text = thanksText(t);
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    location.href = "sms:" + t.phone.replace(/[^0-9]/g, "") + "?&body=" + encodeURIComponent(text);
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("감사 문자 문구를 복사했어요. 문자 보내는 곳에 붙여 넣어 주세요.\n받는 번호: " + t.phone + "\n\n(휴대폰에서 누르면 문자 앱이 바로 열려요.)");
+  } catch (err) { prompt("아래 문구를 복사해 주세요. 받는 번호: " + t.phone, text); }
+}
+
 function drawLevelTests() {
   const fresh = ltList.filter((t) => t.status !== "done").length;
   $("lt-badge").textContent = fresh ? String(fresh) : "";
@@ -661,6 +682,7 @@ function drawLevelTests() {
     li.appendChild(rows);
 
     const act = el("div", "admin-actions lt-actions");
+    if (/^01/.test(t.phone || "")) act.appendChild(btn("감사 문자 쓰기", "", () => openThanks(t)));
     act.appendChild(btn(done ? "새 신청으로 되돌리기" : "처리완료", done ? "" : "ok", async () => {
       try {
         await dbApi.updateDoc(dbApi.doc(db, "leveltests", t.id), done
@@ -969,6 +991,7 @@ function drawQuestions() {
         const batch = dbApi.writeBatch(db);
         batch.delete(qRef); batch.delete(pRef);
         await batch.commit();
+        dbApi.deleteDoc(dbApi.doc(db, "askpings", t.id)).catch((err) => console.warn(err)); // 알림용 표시도 정리
       }, "질문을 지웠어요.");
     }));
     li.appendChild(act);

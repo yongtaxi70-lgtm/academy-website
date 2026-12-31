@@ -102,6 +102,15 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
     }
 
+    // 새 질문 알림용 표시: 이름·연락처·질문 내용 없이 시간만 있어요. 실제 질문이 있을 때만 만들 수 있어요.
+    match /askpings/{id} {
+      allow read: if true;
+      allow delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/questions/$(id));
+    }
+
     // Q&A 공개 답변: 관리자가 답을 달아 공개한 것만 있어요. 이름은 가려서 저장하고 연락처는 없어요.
     match /qna/{id} {
       allow read: if true;
