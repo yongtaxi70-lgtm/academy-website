@@ -1,7 +1,7 @@
 // 관리자 페이지: 레벨테스트 신청, Q&A, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
 import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=44";
-import { slotLabel, addDays, weekday } from "./leveltest-slots.js?v=49";
+import { SLOT_HOURS, slotId, slotLabel, addDays, weekday, isPast, kstToday } from "./leveltest-slots.js?v=54";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("admin-msg");
@@ -73,6 +73,7 @@ if (!ready) {
       say("");
       panel.hidden = false;
       loadClosed().catch((err) => { console.warn(err); $("lt-closed-list").innerHTML = '<p class="muted">쉬는 날을 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</p>'; });
+      loadBlocks().catch((err) => { console.warn(err); $("lt-block-times").innerHTML = '<p class="muted">시간표를 불러오지 못했어요. 새로고침해 주세요.</p>'; });
       loadLevelTests().catch((err) => { console.warn(err); $("admin-leveltests").innerHTML = '<p class="muted">레벨테스트 신청을 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</p>'; });
       const rulesHint = (id, what) => (err) => { console.warn(err); $(id).innerHTML = '<p class="muted">' + what + ' 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</p>'; };
       loadQuestions().catch(rulesHint("admin-questions", "질문을"));
@@ -699,6 +700,7 @@ function drawLevelTests() {
         if (t.slot) batch.delete(dbApi.doc(db, "ltslots", t.slot));
         await batch.commit();
         await loadLevelTests();
+        await loadBlocks();
       } catch (err) { say(errorText(err), "error"); }
     }));
     li.appendChild(act);
@@ -720,6 +722,78 @@ $("pop-lt-link").addEventListener("click", () => {
   popForm.linkUrl.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
+// ---------------- 레벨테스트 시간 막기 (전화 예약) ----------------
+// ltclosed/{YYYY-MM-DD_HH} 로 저장해요. ltslots 에 넣으면 휴대폰 알림이 "새 신청"으로 잘못 울려서 따로 둬요.
+// 누구나 읽을 수 있는 곳이라 이름·연락처는 저장하지 않아요.
+let ltBooked = new Set(), ltBlocked = new Set(), ltOffDays = new Set();
+const blockDay = $("lt-block-day");
+
+async function loadBlocks() {
+  const from = (c) => dbApi.getDocs(dbApi.query(dbApi.collection(db, c), dbApi.where("date", ">=", kstToday())));
+  const [slots, offs] = await Promise.all([from("ltslots"), from("ltclosed")]);
+  const ids = offs.docs.map((d) => d.id);
+  ltBooked = new Set(slots.docs.map((d) => d.id));
+  ltBlocked = new Set(ids.filter((id) => id.includes("_")));
+  ltOffDays = new Set(ids.filter((id) => !id.includes("_")));
+  blockDay.min = kstToday();
+  if (!blockDay.value) blockDay.value = kstToday();
+  drawBlocks();
+}
+
+async function setBlock(id, on) {
+  try {
+    const ref = dbApi.doc(db, "ltclosed", id);
+    if (on) {
+      // 그 사이 홈페이지로 신청이 들어왔으면 막지 않고 알려 드려요
+      await loadBlocks();
+      if (ltBooked.has(id)) { say(slotLabel(id) + "은 방금 홈페이지로 신청이 들어온 시간이에요. 신청 목록을 확인해 주세요.", "error"); await loadLevelTests(); return; }
+      await dbApi.setDoc(ref, { date: id.slice(0, 10) });
+    } else await dbApi.deleteDoc(ref);
+    await loadBlocks();
+    say(slotLabel(id) + (on ? " 시간을 막았어요." : " 시간을 다시 열었어요."), "ok");
+  } catch (err) { say(errorText(err), "error"); }
+}
+
+function drawBlocks() {
+  const box = $("lt-block-times"), day = blockDay.value;
+  box.innerHTML = "";
+  const hours = day ? SLOT_HOURS[weekday(day)] : [];
+  if (!day) box.appendChild(el("p", "muted", "날짜를 골라 주세요."));
+  else if (ltOffDays.has(day)) box.appendChild(el("p", "muted", "쉬는 날로 지정되어 있어서 이미 신청을 받지 않아요."));
+  else if (!hours.length) box.appendChild(el("p", "muted", "일요일은 원래 신청을 받지 않아요."));
+  else hours.forEach((h) => {
+    const id = slotId(day, h);
+    const booked = ltBooked.has(id), blocked = ltBlocked.has(id), past = isPast(day, h);
+    const b = el("button", "lt-time" + (blocked ? " blocked" : ""));
+    b.type = "button";
+    b.appendChild(el("span", "", (h < 12 ? "오전 " : "오후 ") + (h > 12 ? h - 12 : h) + ":00"));
+    b.appendChild(el("small", "", booked ? "신청 있음" : blocked ? "막음" : past ? "지난 시간" : "신청 가능"));
+    b.disabled = booked || past;
+    b.setAttribute("aria-pressed", String(blocked));
+    b.addEventListener("click", () => { b.disabled = true; setBlock(id, !blocked); });
+    box.appendChild(b);
+  });
+
+  const list = $("lt-block-list");
+  list.innerHTML = "";
+  const ids = [...ltBlocked].filter((id) => !isPast(id.slice(0, 10), id.slice(11))).sort();
+  if (!ids.length) { list.appendChild(el("p", "muted lt-empty", "지금 막아 둔 시간이 없어요.")); return; }
+  const ul = el("ul", "admin-list");
+  ids.forEach((id) => {
+    const li = el("li");
+    const info = el("div", "admin-info");
+    info.appendChild(el("strong", "", slotLabel(id)));
+    li.appendChild(info);
+    const act = el("div", "admin-actions");
+    act.appendChild(btn("다시 열기", "", () => setBlock(id, false)));
+    li.appendChild(act);
+    ul.appendChild(li);
+  });
+  list.appendChild(ul);
+}
+// 날짜를 바꿀 때마다 새로 들어온 신청까지 다시 확인해요
+blockDay.addEventListener("change", () => { drawBlocks(); loadBlocks().catch((err) => say(errorText(err), "error")); });
+
 // ---------------- 레벨테스트 쉬는 날 ----------------
 // ltclosed/{YYYY-MM-DD} 하루에 하나씩 저장해요. 신청서 달력에서 그 날짜는 "휴무"가 돼요.
 const WDK = "일월화수목금토";
@@ -728,7 +802,7 @@ function dayText(d) { return Number(d.slice(5, 7)) + "/" + Number(d.slice(8)) + 
 async function loadClosed() {
   const q = dbApi.query(dbApi.collection(db, "ltclosed"), dbApi.where("date", ">=", kstDay(0)), dbApi.orderBy("date"));
   const snap = await dbApi.getDocs(q);
-  const days = snap.docs.map((d) => ({ date: d.id, reason: d.data().reason || "" }));
+  const days = snap.docs.filter((d) => !d.id.includes("_")).map((d) => ({ date: d.id, reason: d.data().reason || "" }));
   // 이어진 날짜 + 같은 사유는 한 줄로 묶어요
   const groups = [];
   days.forEach((d) => {
@@ -754,6 +828,7 @@ async function loadClosed() {
         g.days.forEach((d) => batch.delete(dbApi.doc(db, "ltclosed", d)));
         await batch.commit();
         await loadClosed();
+        await loadBlocks();
       } catch (err) { say(errorText(err), "error"); }
     }));
     li.appendChild(act);
@@ -778,6 +853,7 @@ $("lt-closed-form").addEventListener("submit", async (e) => {
     f.reset();
     say("쉬는 날을 추가했어요. (" + days.length + "일)", "ok");
     await loadClosed();
+    await loadBlocks();
   } catch (err) { say(errorText(err), "error"); }
 });
 
