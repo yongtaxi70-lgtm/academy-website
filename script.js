@@ -28,8 +28,8 @@
   });
   MENU.push({ label: "수업영상", href: "videos.html", key: "videos",
     sub: [["", "수업영상 보기"]] });
-  MENU.push({ label: "합격후기", href: "stories.html", key: "stories",
-    sub: [["", "합격 후기 보기"], ["write", "후기 쓰기"]] });
+  MENU.push({ label: "학원후기", href: "reviews.html", key: "stories",
+    sub: [["", "학원 후기 보기"], ["write", "후기 쓰기"]] });
   MENU.push({ label: "학원소식", href: "news.html", key: "news",
     sub: [["", "전체 글"], ["학원소식", "학원 이야기"], ["교육정보", "교육정보"], ["명예의전당", "명예의전당"]] });
   MENU.push({ label: "Q&A", href: "faq.html", key: "faq",
@@ -435,14 +435,9 @@
     resW.parentNode.hidden = true;
     resW.appendChild(el("div", "cards result-cards"));
 
-    // 합격 후기: 관리자 페이지에서 공개한 후기를 불러와요 (stories-home.js). 공개한 게 없으면 숨겨져요.
-    const stW = section("stories", "SUCCESS STORY", "합격 후기");
-    stW.parentNode.hidden = true;
-    stW.appendChild(el("div", "cards story-cards"));
-
     const hasReviews = A.reviews && A.reviews.length;
     if (hasReviews || A.reviewLink) {
-      const rw = section("reviews", "REVIEW", "수강 후기", "section-dark");
+      const rw = section("reviews", "REVIEW", "학원 후기", "section-dark");
       if (hasReviews) {
         const rg = cardGrid(rw, A.reviews.slice(0, A.reviewCount || 2), function (r) {
           const c = el("figure", "card review");
@@ -700,58 +695,28 @@
   }
   window.resultCard = resultCard;
 
-  // 합격 후기 카드 (첫 화면과 합격 후기 페이지에서 함께 써요)
+  // 학원 후기 카드 (첫 화면과 학원 후기 페이지에서 함께 써요)
   window.storyCard = function (s, short) {
-    const c = short ? link("stories.html#s-" + s.id, "", "card story-card is-short") : el("article", "card story-card");
+    const c = short ? link("reviews.html#s-" + s.id, "", "card story-card is-short") : el("article", "card story-card");
     if (!short) c.id = "s-" + s.id;
-    c.appendChild(el("span", "tag", [s.year ? s.year + "학년도" : "", s.type === "그 외" ? "" : s.type].filter(Boolean).join(" · ")));
-    c.appendChild(el("h3", "", s.school + " 합격"));
+    c.appendChild(el("h3", "", s.title));
     c.appendChild(el("p", "story-body", s.body));
     c.appendChild(el("p", "story-by", s.name + (s.who === "학부모" ? " 학부모님" : " 학생")));
     return c;
   };
+  // 첫 화면 '학원 후기' 칸: 관리자 페이지에서 공개한 후기 최신 3개를 넣어요 (stories-home.js). 없으면 네이버 리뷰 안내만 보여요.
   window.renderStories = function (list) {
-    const sec = document.getElementById("stories");
-    const grid = sec && sec.querySelector(".story-cards");
-    if (!grid || !list.length) return;
+    const sec = document.getElementById("reviews");
+    if (!sec || !list.length) return;
+    const w = sec.querySelector(".wrap");
+    const lead = w.querySelector(".review-lead");
+    if (lead) lead.remove();
+    const grid = el("div", "cards story-cards");
     list.slice(0, 3).forEach(function (s) { grid.appendChild(window.storyCard(s, true)); });
-    const more = el("p", "section-more");
-    more.appendChild(link("stories.html", "합격 후기 모두 보기 →", "btn btn-ghost"));
-    grid.parentNode.appendChild(more);
-    sec.hidden = false;
-  };
-
-  window.renderVideos = function (videos) {
-    const list = document.getElementById("video-list");
-    const tabs = document.getElementById("video-tabs");
-    if (!list || !tabs) return;
-    const valid = (videos || []).filter(function (v) { return v && v.link; });
-    const teachers = [];
-    valid.forEach(function (v) {
-      const t = v.teacher || "기타";
-      if (teachers.indexOf(t) < 0) teachers.push(t);
-    });
-    teachers.sort(function (a, b) { return a.localeCompare(b, "ko"); });
-
-    function show(teacher) {
-      list.innerHTML = "";
-      const items = valid.filter(function (v) { return !teacher || (v.teacher || "기타") === teacher; });
-      if (!items.length) list.appendChild(el("p", "empty", "곧 선생님별 수업 영상 링크가 올라올 예정이에요."));
-      items.forEach(function (v) { list.appendChild(videoCard(v)); });
-      tabs.querySelectorAll("button").forEach(function (b) {
-        b.classList.toggle("active", b.dataset.teacher === teacher);
-      });
-    }
-    tabs.innerHTML = "";
-    [""].concat(teachers).forEach(function (t) {
-      const b = el("button", "tab", t || "전체");
-      b.type = "button";
-      b.dataset.teacher = t;
-      b.addEventListener("click", function () { show(t); });
-      tabs.appendChild(b);
-    });
-    tabs.hidden = teachers.length < 2;
-    show("");
+    w.querySelector(".section-head").after(grid);
+    let more = w.querySelector(".section-more");
+    if (!more) { more = el("p", "section-more"); w.appendChild(more); }
+    more.prepend(link("reviews.html", "후기 모두 보기 →", "btn btn-primary"), " ");
   };
   window.youtubeId = youtubeId;
 })();

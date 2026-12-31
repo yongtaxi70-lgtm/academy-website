@@ -118,16 +118,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 합격 후기(보낸 글): 누구나 "보내기"만 할 수 있고, 이름·연락처가 있어서 보기·공개·삭제는 관리자만 해요.
+    // 학원 후기(보낸 글): 누구나 "보내기"만 할 수 있고, 이름·연락처가 있어서 보기·공개·삭제는 관리자만 해요.
     match /stories/{id} {
       allow read, update, delete: if isAdmin();
-      allow create: if request.resource.data.keys().hasOnly(['who', 'name', 'phone', 'type', 'school', 'year', 'body', 'agree', 'open', 'status', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['who', 'name', 'phone', 'title', 'body', 'agree', 'open', 'status', 'createdAt'])
         && request.resource.data.who in ['학생', '학부모']
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
         && request.resource.data.phone is string && request.resource.data.phone.matches('^0[0-9-]{8,13}$')
-        && request.resource.data.type in ['국제고', '외고', '전국 자사고', '그 외']
-        && request.resource.data.school is string && request.resource.data.school.size() > 0 && request.resource.data.school.size() <= 40
-        && request.resource.data.year is string && request.resource.data.year.matches('^20[0-9]{2}$')
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
         && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 2000
         && request.resource.data.agree == true
         && request.resource.data.open == true
@@ -135,7 +133,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
     }
 
-    // 합격 후기(공개한 글): 관리자가 확인하고 공개한 것만 있어요. 이름은 가려서 저장하고 연락처는 없어요.
+    // 학원 후기(공개한 글): 관리자가 확인하고 공개한 것만 있어요. 이름은 가려서 저장하고 연락처는 없어요.
     match /storypub/{id} {
       allow read: if true;
       allow write: if isAdmin();
