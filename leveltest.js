@@ -1,7 +1,7 @@
 // 레벨테스트 신청서: 날짜·시간을 골라 Firebase(leveltests)에 저장해요. 관리자 페이지에서만 볼 수 있어요. (고칠 필요 없어요)
 // 고른 시간은 ltslots 에 "찼어요" 표시만 남겨서(이름·연락처 없이) 다른 분이 같은 시간을 고르지 못하게 해요.
 import { ready, db, dbApi } from "./fb.js";
-import { SLOT_HOURS, MONTHS, kstToday, addDays, weekday, slotId, slotLabel } from "./leveltest-slots.js?v=49";
+import { SLOT_HOURS, MONTHS, kstToday, addDays, weekday, slotId, slotLabel, isPast } from "./leveltest-slots.js?v=54";
 
 const $ = (id) => document.getElementById(id);
 const form = $("lt-form");
@@ -34,12 +34,12 @@ function prettyPhone(n) {
 
 // ---------------- 날짜·시간 고르기 ----------------
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
-let taken = new Set();
+let taken = new Set(); // 이미 신청된 시간 + 학원이 막아 둔 시간(전화 예약 등)
 let closed = new Map(); // 학원 쉬는 날 → 사유 (관리자 페이지에서 지정)
 let pickedDay = "";
 let picked = "";
 
-// 이번 달과 다음 달 달력 (내일부터 고를 수 있어요)
+// 이번 달과 다음 달 달력 (오늘부터 고를 수 있고, 오늘은 지나지 않은 시간만 열려요)
 let monthIdx = 0;
 function monthStart(i) {
   const t = kstToday();
@@ -54,20 +54,24 @@ function monthDays(i) {
   return out;
 }
 function openDay(d) {
-  return d > kstToday() && SLOT_HOURS[weekday(d)].length > 0 && !closed.has(d);
+  return d >= kstToday() && SLOT_HOURS[weekday(d)].length > 0 && !closed.has(d);
 }
 async function loadTaken() {
   if (!ready) return;
-  const q = dbApi.query(dbApi.collection(db, "ltslots"), dbApi.where("date", ">", kstToday()));
-  const snap = await dbApi.getDocs(q);
-  taken = new Set(snap.docs.map((d) => d.id));
-  const cq = dbApi.query(dbApi.collection(db, "ltclosed"), dbApi.where("date", ">", kstToday()));
-  closed = new Map((await dbApi.getDocs(cq)).docs.map((d) => [d.id, String(d.data().reason || "").trim()]));
+  const q = dbApi.query(dbApi.collection(db, "ltslots"), dbApi.where("date", ">=", kstToday()));
+  const cq = dbApi.query(dbApi.collection(db, "ltclosed"), dbApi.where("date", ">=", kstToday()));
+  const [slots, offs] = await Promise.all([dbApi.getDocs(q), dbApi.getDocs(cq)]);
+  // ltclosed 에는 하루 전체(2026-12-24)와 한 시간(2026-12-24_15)이 같이 있어요
+  const hours = offs.docs.filter((d) => d.id.includes("_"));
+  taken = new Set(slots.docs.concat(hours).map((d) => d.id));
+  closed = new Map(offs.docs.filter((d) => !d.id.includes("_")).map((d) => [d.id, String(d.data().reason || "").trim()]));
 }
 
+function isFull(d, h) { return isPast(d, h) || taken.has(slotId(d, h)); }
 function freeCount(d) {
-  return SLOT_HOURS[weekday(d)].filter((h) => !taken.has(slotId(d, h))).length;
+  return SLOT_HOURS[weekday(d)].filter((h) => !isFull(d, h)).length;
 }
+function hasFree(i) { return monthDays(i).some((d) => openDay(d) && freeCount(d) > 0); }
 
 function drawDays() {
   const box = $("lt-days");
@@ -92,7 +96,7 @@ function drawDays() {
     b.type = "button";
     b.appendChild(el("span", "lt-day-date", String(Number(d.slice(8)))));
     if (open && !free) b.appendChild(el("span", "lt-day-free", "마감"));
-    else if (closed.has(d) && d > kstToday()) {
+    else if (closed.has(d) && d >= kstToday()) {
       // 쉬는 날: 관리자가 적은 사유(예: 겨울방학)를 보여주고, 비어 있으면 "휴무"
       const why = closed.get(d) || "휴무";
       b.appendChild(el("span", "lt-day-free off", why));
@@ -111,7 +115,7 @@ function drawTimes() {
   if (!pickedDay) { box.appendChild(el("p", "muted", "날짜를 먼저 골라 주세요.")); return; }
   SLOT_HOURS[weekday(pickedDay)].forEach((h) => {
     const id = slotId(pickedDay, h);
-    const full = taken.has(id);
+    const full = isFull(pickedDay, h);
     const b = el("button", "lt-time" + (id === picked ? " active" : ""));
     b.type = "button";
     b.appendChild(el("span", "", (h < 12 ? "오전 " : "오후 ") + (h > 12 ? h - 12 : h) + ":00"));
@@ -128,15 +132,19 @@ function showPicked() {
   p.textContent = picked ? "선택한 시간: " + slotLabel(picked) : "";
 }
 
+function canUse(id) {
+  const d = id.slice(0, 10);
+  return !closed.has(d) && !isFull(d, Number(id.slice(11)));
+}
 async function refreshSlots() {
   try { await loadTaken(); } catch (err) { console.warn(err); }
-  if (picked && (taken.has(picked) || closed.has(picked.slice(0, 10)))) picked = "";
+  if (picked && !canUse(picked)) picked = "";
   if (pickedDay && closed.has(pickedDay)) pickedDay = "";
   drawDays(); drawTimes(); showPicked();
 }
 // 이번 달에 고를 수 있는 날이 없으면(월말) 다음 달부터 보여줘요
-if (!monthDays(0).some(openDay)) monthIdx = 1;
-refreshSlots();
+if (!hasFree(0)) monthIdx = 1;
+refreshSlots().then(() => { if (monthIdx === 0 && !pickedDay && !hasFree(0)) { monthIdx = 1; drawDays(); } });
 
 // ---------------- 보내기 ----------------
 form.addEventListener("submit", async (e) => {
@@ -155,6 +163,14 @@ form.addEventListener("submit", async (e) => {
   btn.disabled = true;
   say("보내는 중...");
   const slot = picked;
+  // 신청서를 쓰는 동안 시간이 지났거나 학원이 그 시간을 막았을 수 있어서 보내기 직전에 한 번 더 확인해요
+  await refreshSlots();
+  if (picked !== slot) {
+    btn.disabled = false;
+    say("앗, 고르신 시간은 방금 마감되었어요. 다른 시간을 골라 주세요.", "error");
+    $("lt-days").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   try {
     // 신청서와 "이 시간 찼어요" 표시를 한 번에 저장해요. 그 사이 다른 분이 먼저 신청했으면 둘 다 저장되지 않아요.
     const appRef = dbApi.doc(dbApi.collection(db, "leveltests"));

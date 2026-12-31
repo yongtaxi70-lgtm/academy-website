@@ -73,10 +73,11 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['app', 'date'])
         && request.resource.data.date == slot.split('_')[0]
         && !exists(/databases/$(database)/documents/ltclosed/$(slot.split('_')[0]))
+        && !exists(/databases/$(database)/documents/ltclosed/$(slot))
         && getAfter(/databases/$(database)/documents/leveltests/$(request.resource.data.app)).data.slot == slot;
     }
 
-    // 레벨테스트 쉬는 날(방학·명절): 누구나 볼 수 있고, 관리자만 넣고 지울 수 있어요.
+    // 레벨테스트 쉬는 날(방학·명절)과 막아 둔 시간(전화 예약): 누구나 볼 수 있고, 관리자만 넣고 지울 수 있어요.
     match /ltclosed/{day} {
       allow read: if true;
       allow write: if isAdmin();

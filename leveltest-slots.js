@@ -3,11 +3,15 @@
 // ※ 시간을 바꾸면 firestore.rules 의 ltslots 시간 검사(10~20시)도 맞는지 확인해 주세요.
 const WEEKDAY = [14, 15, 16, 17, 18, 19, 20];
 export const SLOT_HOURS = [[], WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, [10, 11, 12, 13, 14]];
-export const MONTHS = 2; // 이번 달 + 다음 달 (내일부터 고를 수 있어요)
+export const MONTHS = 2; // 이번 달 + 다음 달 (오늘부터 고를 수 있어요. 오늘은 아직 지나지 않은 시간만)
 
 // 날짜는 모두 한국 시간 기준 "YYYY-MM-DD"
 export function kstToday() {
   return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+}
+// 시작 시각이 이미 지난 시간인지 (한국 시간 기준)
+export function isPast(day, hour) {
+  return Date.now() >= Date.parse(day + "T" + String(hour).padStart(2, "0") + ":00:00+09:00");
 }
 export function addDays(day, n) {
   const d = new Date(day + "T00:00:00Z");
