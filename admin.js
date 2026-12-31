@@ -1,4 +1,4 @@
-// 관리자 페이지: 레벨테스트 신청, Q&A, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
+// 관리자 페이지: 레벨테스트 신청, Q&A, 합격 후기, 첫 화면 팝업, 학원소식, 시험 결과, 선생님별 수업 영상(네이버 카페 링크) 추가/삭제 (고칠 필요 없어요)
 import { ready, auth, db, authApi, dbApi, errorText } from "./fb.js";
 import { DESIGNS, popupCard, pickDesigns, safeLink } from "./popup-ui.js?v=44";
 import { SLOT_HOURS, slotId, slotLabel, addDays, weekday, isPast, kstToday } from "./leveltest-slots.js?v=54";
@@ -77,6 +77,7 @@ if (!ready) {
       loadLevelTests().catch((err) => { console.warn(err); $("admin-leveltests").innerHTML = '<p class="muted">레벨테스트 신청을 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</p>'; });
       const rulesHint = (id, what) => (err) => { console.warn(err); $(id).innerHTML = '<p class="muted">' + what + ' 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</p>'; };
       loadQuestions().catch(rulesHint("admin-questions", "질문을"));
+      loadStories().catch(rulesHint("admin-stories", "합격 후기를"));
       loadFaq().catch(rulesHint("admin-faq", "자주 묻는 질문을"));
       localStorage.setItem("et-no-count", "1"); // 관리자 기기는 방문자 수에서 빼요
       loadStats().catch((err) => { console.warn(err); $("stats-rows").innerHTML = '<tr><td colspan="3">방문자 수를 불러오지 못했어요. Firebase 규칙을 새로 게시했는지 확인해 주세요.</td></tr>'; });
@@ -1081,4 +1082,99 @@ $("ask-tabs").addEventListener("click", (e) => {
   if (!b) return;
   askFilter = b.dataset.filter;
   drawQuestions();
+});
+
+// ---------------- 합격 후기 ----------------
+// stories: 들어온 후기(이름·연락처 있음, 관리자만 봄) / storypub: 공개한 후기(같은 id, 이름은 가림)
+let storyList = [];
+let storyFilter = "new";
+const storyState = (t) => (t.pub ? "open" : t.status === "new" ? "new" : "hold");
+
+async function loadStories() {
+  const [ss, ps] = await Promise.all([
+    dbApi.getDocs(dbApi.query(dbApi.collection(db, "stories"), dbApi.orderBy("createdAt", "desc"))),
+    dbApi.getDocs(dbApi.collection(db, "storypub"))
+  ]);
+  const pub = {};
+  ps.docs.forEach((d) => { pub[d.id] = d.data(); });
+  storyList = ss.docs.map((d) => ({ id: d.id, ...d.data(), pub: pub[d.id] }));
+  drawStories();
+}
+
+function drawStories() {
+  const count = (f) => storyList.filter((t) => storyState(t) === f).length;
+  $("st-badge").textContent = count("new") ? String(count("new")) : "";
+  $("st-tabs").querySelectorAll("button").forEach((b) => {
+    const f = b.dataset.filter;
+    b.textContent = { new: "새 후기", open: "공개 중", hold: "공개 안 함" }[f] + " " + count(f);
+    b.classList.toggle("active", f === storyFilter);
+  });
+  const box = $("admin-stories");
+  box.innerHTML = "";
+  const items = storyList.filter((t) => storyState(t) === storyFilter);
+  if (!items.length) { box.appendChild(el("p", "muted lt-empty", storyFilter === "new" ? "새로 들어온 후기가 없어요." : "아직 후기가 없어요.")); return; }
+  const ul = el("ul", "lt-list");
+  items.forEach((t) => {
+    const li = el("li", "lt-item" + (t.status === "new" ? "" : " is-done"));
+    const head = el("div", "lt-head");
+    head.append(el("strong", "lt-name", t.name), el("span", "tag", t.who), el("span", "lt-school", t.year + "학년도 " + t.type), el("span", "lt-when", ltWhen(t.createdAt)));
+    li.appendChild(head);
+    const rows = el("dl", "lt-rows");
+    const tel = el("a", "lt-phone", t.phone);
+    tel.href = "tel:" + t.phone.replace(/[^0-9]/g, "");
+    const dd = el("dd");
+    dd.appendChild(tel);
+    rows.append(el("dt", "", "연락처"), dd, el("dt", "", "보일 이름"), el("dd", "", maskName(t.name) + (t.who === "학부모" ? " 학부모님" : " 학생")));
+    li.appendChild(rows);
+
+    const field = (name, node, value, max) => {
+      const l = el("label", "ask-edit", name);
+      node.value = value; node.maxLength = max;
+      l.appendChild(node);
+      li.appendChild(l);
+      return node;
+    };
+    const school = field("합격한 학교", el("input", "ask-answer story-school"), (t.pub || t).school, 40);
+    const body = field("홈페이지에 보일 후기 (맞춤법이나 개인정보만 고쳐 주세요)", el("textarea", "ask-answer"), (t.pub || t).body, 2000);
+
+    const sRef = dbApi.doc(db, "stories", t.id), pRef = dbApi.doc(db, "storypub", t.id);
+    const run = async (fill, okText) => {
+      try {
+        const batch = dbApi.writeBatch(db);
+        fill(batch);
+        await batch.commit();
+        await loadStories();
+        say(okText, "ok");
+      } catch (err) { say(errorText(err), "error"); }
+    };
+    const act = el("div", "admin-actions lt-actions");
+    act.appendChild(btn(t.pub ? "고쳐서 저장" : "홈페이지에 공개", "ok", () => {
+      if (!school.value.trim() || !body.value.trim()) { say("학교 이름과 후기를 모두 적어 주세요.", "error"); return; }
+      run((b) => {
+        b.set(pRef, { name: maskName(t.name), who: t.who, type: t.type, year: t.year, school: school.value.trim(), body: body.value.trim(), publishedAt: t.pub ? t.pub.publishedAt : dbApi.serverTimestamp() });
+        b.update(sRef, { status: "done" });
+      }, "후기를 공개했어요. 합격 후기 페이지에서 확인해 보세요.");
+    }));
+    if (t.pub) act.appendChild(btn("공개 취소", "", () => run((b) => { b.delete(pRef); b.update(sRef, { status: "done" }); }, "홈페이지에서 내렸어요. '공개 안 함'에 남아 있어요.")));
+    else if (t.status === "new") act.appendChild(btn("공개 안 함", "", () => run((b) => b.update(sRef, { status: "done" }), "공개하지 않고 넘겼어요.")));
+    act.appendChild(btn("삭제", "danger", () => {
+      if (!confirm("'" + t.name + "' 님의 후기를 지울까요? 지우면 되돌릴 수 없어요." + (t.pub ? "\n(홈페이지에 공개한 후기도 함께 지워져요.)" : ""))) return;
+      run((b) => { b.delete(sRef); b.delete(pRef); }, "후기를 지웠어요.");
+    }));
+    li.appendChild(act);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+$("st-tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  storyFilter = b.dataset.filter;
+  drawStories();
+});
+$("st-copy").addEventListener("click", async () => {
+  const url = "https://etenglish.com/stories.html#write";
+  try { await navigator.clipboard.writeText(url); say("후기 쓰기 주소를 복사했어요. 카카오톡에 붙여 넣어 보내세요.", "ok"); }
+  catch (err) { say("이 주소를 보내 주세요: " + url, "info"); }
 });

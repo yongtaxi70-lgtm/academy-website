@@ -662,3 +662,18 @@ a.result-card:hover { transform: translateY(-3px); }
 #admin-faq .admin-info span { white-space: normal; }
 .lt-actions { flex-wrap: wrap; }
 .lt-actions .btn-sm { white-space: nowrap; }
+
+/* ---------- 합격 후기 ---------- */
+.story-list { display: grid; gap: 18px; }
+.story-card { display: flex; flex-direction: column; text-decoration: none; background: var(--cream-2); color: var(--ink); border: 1px solid var(--line); border-top: 4px solid #c79a3a; scroll-margin-top: calc(var(--header-h) + 80px); }
+.story-card .tag { align-self: flex-start; background: var(--green); color: var(--cream); }
+.story-card h3 { margin: 12px 0 10px; font-size: 1.3rem; color: var(--green); }
+.story-card .story-body { color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.story-card .story-by { margin-top: auto; padding-top: 16px; color: var(--muted); font-weight: 600; }
+.story-card.is-short { transition: transform 0.15s; }
+.story-card.is-short:hover { transform: translateY(-3px); }
+.story-card.is-short .story-body { white-space: normal; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.lt-form textarea.story-input { min-height: 200px; }
+.lt-consent .check-line + .check-line { margin-top: 8px; }
+.lt-consent .check-line input { flex: 0 0 auto; }
+.ask-answer.story-school { min-height: 0; }

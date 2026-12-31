@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>합격 후기 | 이티영어학원</title>
+  <meta name="description" content="이티영어학원 학생들의 국제고·외고·전국 자사고 합격 후기.">
+  <link rel="canonical" href="https://etenglish.com/stories.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이티영어학원">
+  <meta property="og:title" content="합격 후기 | 이티영어학원">
+  <meta property="og:description" content="이티영어학원 학생들의 국제고·외고·전국 자사고 합격 후기.">
+  <meta property="og:url" content="https://etenglish.com/stories.html">
+  <meta property="og:image" content="https://etenglish.com/images/logo-green.png">
+  <meta property="og:locale" content="ko_KR">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css?v=55">
+</head>
+<body data-page="stories">
+  <header id="site-header"></header>
+  <main id="page">
+    <section class="sub-hero sub-hero-sm">
+      <div class="wrap">
+        <p class="kicker">SUCCESS STORY</p>
+        <h1>합격 후기</h1>
+        <p class="sub-hero-text">국제고·외고·전국 자사고에 합격한 이티 학생들의 이야기예요.</p>
+      </div>
+    </section>
+    <nav class="sub-tabs"><div class="wrap"><a href="#list">합격 후기 보기</a><a href="#write">후기 쓰기</a></div></nav>
+
+    <section id="list" class="section">
+      <div class="wrap faq-wrap">
+        <div id="story-tabs" class="tabs"></div>
+        <p id="story-msg" class="member-msg">불러오는 중...</p>
+        <div id="story-list" class="story-list"></div>
+        <p class="section-more"><button id="story-more" type="button" class="btn btn-ghost" hidden>더 보기</button></p>
+      </div>
+    </section>
+
+    <section id="write" class="section section-alt">
+      <div class="wrap lt-wrap">
+        <h2 class="faq-title">합격 후기 쓰기</h2>
+        <p class="faq-sub">합격을 진심으로 축하해요! 보내 주신 후기는 학원에서 확인한 뒤 올려요. 이름은 "김○○"처럼 가리고, 연락처는 보이지 않아요.</p>
+        <p id="write-msg" class="member-msg" hidden></p>
+        <form id="write-form" class="video-form lt-form" novalidate>
+          <fieldset class="div-checks full">
+            <legend>누가 쓰시나요?</legend>
+            <label><input type="radio" name="who" value="학생" checked> 합격한 학생</label>
+            <label><input type="radio" name="who" value="학부모"> 학부모</label>
+          </fieldset>
+          <label><span>학생 이름 <em class="req">*</em></span>
+            <input name="name" placeholder="예: 김이티" maxlength="30" autocomplete="off" required>
+          </label>
+          <label><span>연락처 <em class="req">*</em> (본인 확인용)</span>
+            <input name="phone" type="tel" inputmode="tel" placeholder="예: 010-1234-5678" maxlength="20" autocomplete="tel" required>
+          </label>
+          <fieldset class="div-checks full">
+            <legend>합격한 학교 <em class="req">*</em></legend>
+            <label><input type="radio" name="type" value="국제고"> 국제고</label>
+            <label><input type="radio" name="type" value="외고"> 외고</label>
+            <label><input type="radio" name="type" value="전국 자사고"> 전국 자사고(전사고)</label>
+            <label><input type="radio" name="type" value="그 외"> 그 외</label>
+          </fieldset>
+          <label><span>학교 이름 <em class="req">*</em></span>
+            <input name="school" placeholder="예: ○○국제고" maxlength="40" required>
+          </label>
+          <label><span>입학 연도 <em class="req">*</em></span>
+            <select name="year"></select>
+          </label>
+          <label class="full"><span>후기 <em class="req">*</em></span>
+            <textarea name="body" class="story-input" placeholder="예: 이티에서 어떻게 공부했는지, 가장 도움이 된 수업, 후배들에게 해 주고 싶은 말을 자유롭게 적어 주세요." maxlength="2000" required></textarea>
+          </label>
+          <label class="lt-hp" aria-hidden="true">홈페이지 <input name="website" tabindex="-1" autocomplete="off"></label>
+          <div class="full lt-consent">
+            <p class="lt-consent-title">개인정보 수집·이용 및 공개 안내</p>
+            <ul>
+              <li>수집 항목: 학생 이름, 연락처, 합격 학교, 입학 연도, 후기 내용</li>
+              <li>이용 목적: 본인 확인, 홈페이지에 합격 후기 게시</li>
+              <li>홈페이지에 공개: 가린 이름(김○○), 합격 학교, 입학 연도, 후기 내용</li>
+              <li>보관 기간: 후기를 내릴 때까지. 전화(<a class="write-tel" href="tel:027840579">02-784-0579</a>)로 요청하시면 바로 내리고 지워 드려요.</li>
+              <li>동의하지 않으실 수 있으며, 이 경우 후기를 받을 수 없어요. 만 14세 미만 학생은 보호자가 써 주세요.</li>
+            </ul>
+            <label class="check-line"><input name="agree" type="checkbox" required> <span>개인정보 수집·이용에 동의합니다. <em class="req">*</em></span></label>
+            <label class="check-line"><input name="open" type="checkbox" required> <span>위 내용을 홈페이지에 공개하는 데 학생과 보호자 모두 동의합니다. <em class="req">*</em></span></label>
+          </div>
+          <div class="full lt-submit">
+            <button class="btn btn-primary btn-lg" type="submit">후기 보내기</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="info.js?v=52"></script>
+  <script src="firebase-config.js?v=44"></script>
+  <script src="script.js?v=55"></script>
+  <script type="module" src="stories.js?v=55"></script>
+  <script src="visit.js?v=44" defer></script>
+</body>
+</html>
