@@ -656,3 +656,5 @@ a.result-card:hover { transform: translateY(-3px); }
 .ask-answer { width: 100%; font: inherit; min-height: 110px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; line-height: 1.6; }
 .ask-edit { display: grid; gap: 6px; margin-bottom: 12px; font-weight: 600; font-size: 0.92rem; }
 #admin-faq .admin-info span { white-space: normal; }
+.lt-actions { flex-wrap: wrap; }
+.lt-actions .btn-sm { white-space: nowrap; }
